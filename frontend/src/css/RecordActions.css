@@ -1,0 +1,44 @@
+.record-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.record-actions__button {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #dedfe2;
+  border-radius: 7px;
+  background: #fff;
+  color: #55575c;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.record-actions__button:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.record-actions__button--remove:hover {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+.record-actions__button svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}

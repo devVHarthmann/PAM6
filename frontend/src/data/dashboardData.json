@@ -1,0 +1,98 @@
+{
+  "user": {
+    "firstName": "Marina",
+    "fullName": "Marina Costa",
+    "email": "marina.costa@example.com"
+  },
+  "appointments": [
+    {
+      "id": "appointment-1",
+      "title": "Consulta odontológica",
+      "description": "Dra. Ana • Clínica Sorriso",
+      "daysFromNow": 1,
+      "time": "09:30",
+      "category": "Saúde"
+    },
+    {
+      "id": "appointment-2",
+      "title": "Revisão do projeto",
+      "description": "Alinhamento com a equipe",
+      "daysFromNow": 2,
+      "time": "14:00",
+      "category": "Trabalho"
+    },
+    {
+      "id": "appointment-3",
+      "title": "Café com a Júlia",
+      "description": "Café Central • Centro",
+      "daysFromNow": 3,
+      "time": "10:15",
+      "category": "Pessoal"
+    }
+  ],
+  "expenses": [
+    {
+      "id": "expense-1",
+      "title": "Conta de energia",
+      "category": "Moradia",
+      "date": "2026-11-28",
+      "amount": 184.9,
+      "status": "Pago"
+    },
+    {
+      "id": "expense-2",
+      "title": "Mercado da semana",
+      "category": "Alimentação",
+      "date": "2026-11-26",
+      "amount": 327.4,
+      "status": "Pago"
+    },
+    {
+      "id": "expense-3",
+      "title": "Plano de celular",
+      "category": "Assinaturas",
+      "date": "2026-11-21",
+      "amount": 59.9,
+      "status": "Pago"
+    },
+    {
+      "id": "expense-4",
+      "title": "Farmácia",
+      "category": "Saúde",
+      "date": "2026-11-18",
+      "amount": 96.75,
+      "status": "Pago"
+    },
+    {
+      "id": "expense-5",
+      "title": "Combustível",
+      "category": "Transporte",
+      "date": "2026-11-14",
+      "amount": 215,
+      "status": "Pago"
+    },
+    {
+      "id": "expense-6",
+      "title": "Aluguel",
+      "category": "Moradia",
+      "date": "2026-11-08",
+      "amount": 780,
+      "status": "Pago"
+    },
+    {
+      "id": "expense-7",
+      "title": "Compras para casa",
+      "category": "Alimentação",
+      "date": "2026-10-30",
+      "amount": 143.5,
+      "status": "Pago"
+    }
+  ],
+  "spendingByCategory": [
+    { "category": "Moradia", "amount": 964.9, "color": "#247f72" },
+    { "category": "Alimentação", "amount": 327.4, "color": "#e6a349" },
+    { "category": "Transporte", "amount": 215, "color": "#5479c8" },
+    { "category": "Saúde", "amount": 96.75, "color": "#d86776" },
+    { "category": "Assinaturas", "amount": 59.9, "color": "#777a80" }
+  ]
+}

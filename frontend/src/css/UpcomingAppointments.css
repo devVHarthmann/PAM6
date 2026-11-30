@@ -1,0 +1,46 @@
+.appointments-section {
+  display: grid;
+  gap: 10px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  color: #25272b;
+  font-size: 1.05rem;
+  letter-spacing: -0.025em;
+}
+
+.section-heading__count {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #e9eaec;
+  color: #34363a;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.appointments-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  .appointments-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .appointments-grid {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+}
