@@ -1,7 +1,9 @@
 import {
   Column,
+  Check,
   CreateDateColumn,
   Entity,
+  Index,
   ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -9,6 +11,11 @@ import {
 import { Usuario } from '../usuarios/usuario.entity.js';
 
 @Entity('metas_mensais')
+@Check('CHK_metas_mes', '"mes" BETWEEN 1 AND 12')
+@Check('CHK_metas_ano', '"ano" BETWEEN 2000 AND 9999')
+@Check('CHK_metas_tipo', `"tipo" IN ('limite_gastos', 'economia')`)
+@Check('CHK_metas_valor', '"valorAlvo" > 0')
+@Index('IDX_metas_usuario_periodo', ['usuario', 'ano', 'mes'])
 export class MetaMensal {
   @PrimaryGeneratedColumn('uuid')
   id!: string;

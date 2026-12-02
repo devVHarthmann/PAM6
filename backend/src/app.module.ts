@@ -7,7 +7,7 @@ import { AppController } from './app.controller.js';
 import { CompromissosModule } from './compromissos/compromissos.module.js';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
 import { AuthModule } from './auth/auth.module.js';
-import { DividasModule } from './dividas/dividas.module.js';
+import { ContasModule } from './contas/contas.module.js';
 import { LancamentosModule } from './lancamentos/lancamentos.module.js';
 import { MetasModule } from './metas/metas.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
@@ -36,7 +36,7 @@ const migrationGlob = join(
     UsuariosModule,
     AuthModule,
     CompromissosModule,
-    DividasModule,
+    ContasModule,
     LancamentosModule,
     MetasModule,
     DashboardModule,

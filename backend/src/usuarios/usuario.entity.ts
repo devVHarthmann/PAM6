@@ -32,6 +32,15 @@ export class Usuario {
   @Column({ default: false })
   emailVerificado!: boolean;
 
+  @Column({ type: 'boolean', default: true })
+  ativo!: boolean;
+
+  @Column({ type: 'varchar', length: 60, default: 'America/Sao_Paulo' })
+  timezone!: string;
+
+  @Column({ type: 'timestamptz', nullable: true })
+  ultimoAcessoEm!: Date | null;
+
   @CreateDateColumn({ type: 'timestamptz' })
   criadoEm!: Date;
 

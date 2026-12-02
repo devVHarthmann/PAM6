@@ -39,4 +39,8 @@ export class UsuariosService {
     if (!usuario) throw new NotFoundException('Usuário não encontrado.');
     return usuario;
   }
+
+  async registrarAcesso(id: string): Promise<void> {
+    await this.usuariosRepository.update(id, { ultimoAcessoEm: new Date() });
+  }
 }

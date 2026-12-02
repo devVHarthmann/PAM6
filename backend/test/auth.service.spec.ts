@@ -21,6 +21,9 @@ describe('AuthService', () => {
         passwordHash: dto.passwordHash,
         googleId: null,
         emailVerificado: false,
+        ativo: true,
+        timezone: 'America/Sao_Paulo',
+        ultimoAcessoEm: null,
       } as Usuario;
       return storedUsuario;
     }),
@@ -28,6 +31,7 @@ describe('AuthService', () => {
       emailsBuscados.push(email);
       return storedUsuario;
     }),
+    registrarAcesso: jest.fn(async () => undefined),
   };
   const jwtMock = {
     signAsync: jest.fn(async () => 'jwt-token'),
@@ -48,6 +52,7 @@ describe('AuthService', () => {
     emailsBuscados.length = 0;
     usuariosMock.criar.mockClear();
     usuariosMock.buscarPorEmailComSenha.mockClear();
+    usuariosMock.registrarAcesso.mockClear();
     jwtMock.signAsync.mockClear();
   });
 

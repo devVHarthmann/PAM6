@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Divida } from '../dividas/divida.entity.js';
+import { Conta, TipoConta } from '../contas/conta.entity.js';
 import { Lancamento } from '../lancamentos/lancamento.entity.js';
 import { MetaMensal } from '../metas/meta.entity.js';
 
@@ -10,8 +10,8 @@ export class DashboardService {
   constructor(
     @InjectRepository(Lancamento)
     private readonly lancamentos: Repository<Lancamento>,
-    @InjectRepository(Divida)
-    private readonly dividas: Repository<Divida>,
+    @InjectRepository(Conta)
+    private readonly contas: Repository<Conta>,
     @InjectRepository(MetaMensal)
     private readonly metas: Repository<MetaMensal>,
   ) {}
@@ -56,19 +56,24 @@ export class DashboardService {
       };
     });
     const atual = serieMensal[mes - 1];
-    const [metas, dividasRaw] = await Promise.all([
+    const [metas, saldoContasRaw] = await Promise.all([
       this.metas.find({
         where: { usuario: { id: usuarioId }, ano, mes },
         order: { criadoEm: 'ASC' },
       }),
-      this.dividas
-        .createQueryBuilder('divida')
-        .select('COALESCE(SUM(divida.valor), 0)', 'total')
-        .innerJoin('divida.usuario', 'usuario')
+      this.contas
+        .createQueryBuilder('conta')
+        .select('conta.tipo', 'tipo')
+        .addSelect('COALESCE(SUM(conta.valor - conta.valorPago), 0)', 'total')
+        .innerJoin('conta.usuario', 'usuario')
         .where('usuario.id = :usuarioId', { usuarioId })
-        .andWhere("divida.status <> 'paga'")
-        .getRawOne<{ total: string }>(),
+        .andWhere("conta.status = 'pendente'")
+        .groupBy('conta.tipo')
+        .getRawMany<{ tipo: TipoConta; total: string }>(),
     ]);
+    const pendencias = Object.fromEntries(
+      saldoContasRaw.map(({ tipo, total }) => [tipo, Number(total)]),
+    ) as Record<TipoConta, number>;
 
     return {
       ano,
@@ -76,13 +81,24 @@ export class DashboardService {
       despesas: atual.despesas,
       receitas: atual.receitas,
       saldo: atual.receitas - atual.despesas,
-      dividasPendentes: Number(dividasRaw?.total ?? 0),
-      metas: metas.map((meta) => ({
-        id: meta.id,
-        titulo: meta.titulo,
-        tipo: meta.tipo,
-        valorAlvo: Number(meta.valorAlvo),
-      })),
+      dividasPendentes: pendencias[TipoConta.DIVIDA] ?? 0,
+      contasPendentes: pendencias[TipoConta.CONTA] ?? 0,
+      metas: metas.map((meta) => {
+        const valorAlvo = Number(meta.valorAlvo);
+        const progresso =
+          meta.tipo === 'limite_gastos'
+            ? atual.despesas
+            : Math.max(atual.receitas - atual.despesas, 0);
+        return {
+          id: meta.id,
+          titulo: meta.titulo,
+          tipo: meta.tipo,
+          valorAlvo,
+          progresso,
+          restante: Math.max(valorAlvo - progresso, 0),
+          percentual: (progresso / valorAlvo) * 100,
+        };
+      }),
       serieMensal,
     };
   }

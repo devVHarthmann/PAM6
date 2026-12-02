@@ -48,10 +48,12 @@ export class AuthService {
     );
     if (
       !usuario ||
+      !usuario.ativo ||
       !(await this.verificarSenha(dto.password, usuario.passwordHash))
     ) {
       throw new UnauthorizedException('E-mail ou senha inválidos.');
     }
+    await this.usuariosService.registrarAcesso(usuario.id);
     return this.gerarResposta(usuario);
   }
 

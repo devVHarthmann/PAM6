@@ -1,7 +1,9 @@
 import {
   Column,
+  Check,
   CreateDateColumn,
   Entity,
+  Index,
   ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -14,6 +16,9 @@ export enum TipoLancamento {
 }
 
 @Entity('lancamentos')
+@Check('CHK_lancamentos_valor', '"valor" > 0')
+@Check('CHK_lancamentos_tipo', `"tipo" IN ('despesa', 'receita')`)
+@Index('IDX_lancamentos_usuario_data_tipo', ['usuario', 'data', 'tipo'])
 export class Lancamento {
   @PrimaryGeneratedColumn('uuid')
   id!: string;

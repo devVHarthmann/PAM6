@@ -38,6 +38,9 @@ export class CompromissosService {
       descricao: dto.descricao ?? null,
       inicio: new Date(dto.inicio),
       fim: new Date(dto.fim),
+      status: dto.status ?? 'agendado',
+      localizacao: dto.localizacao ?? null,
+      lembreteMinutos: dto.lembreteMinutos ?? null,
       usuario: { id: usuarioId },
     });
     return this.repository.save(compromisso);
@@ -50,6 +53,9 @@ export class CompromissosService {
     compromisso.descricao = dto.descricao ?? null;
     compromisso.inicio = new Date(dto.inicio);
     compromisso.fim = new Date(dto.fim);
+    compromisso.status = dto.status ?? compromisso.status;
+    compromisso.localizacao = dto.localizacao ?? null;
+    compromisso.lembreteMinutos = dto.lembreteMinutos ?? null;
     return this.repository.save(compromisso);
   }
 
