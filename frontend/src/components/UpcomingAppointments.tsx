@@ -1,6 +1,5 @@
 import type { Appointment } from '../types/dashboard';
 import { AppointmentCard } from './AppointmentCard';
-import '../css/UpcomingAppointments.css';
 
 interface UpcomingAppointmentsProps {
   appointments: Appointment[];

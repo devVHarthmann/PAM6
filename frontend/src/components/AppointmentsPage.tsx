@@ -3,7 +3,6 @@ import type { Appointment } from '../types/dashboard';
 import { AppointmentCard } from './AppointmentCard';
 import { AppointmentForm } from './AppointmentForm';
 import { RecordActions } from './RecordActions';
-import '../css/AppointmentsPage.css';
 
 type AppointmentDraft = Omit<Appointment, 'id'>;
 type AppointmentDialog =

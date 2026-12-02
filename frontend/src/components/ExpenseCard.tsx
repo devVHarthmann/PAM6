@@ -1,6 +1,5 @@
 import type { Expense } from '../types/dashboard';
 import { RecordActions } from './RecordActions';
-import '../css/ExpenseCard.css';
 
 interface ExpenseCardProps {
   expense: Expense;

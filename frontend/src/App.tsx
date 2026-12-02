@@ -1,40 +1,36 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import dashboardData from './data/dashboardData.json';
-import './css/App.css';
 import { AppointmentsPage } from './components/AppointmentsPage';
 import { ExpensesDashboard } from './components/ExpensesDashboard';
 import { ExpensesPage } from './components/ExpensesPage';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
-import type { NavigationView } from './components/Sidebar';
+import type { NavigationView } from './types/navigation';
 import { UpcomingAppointments } from './components/UpcomingAppointments';
 import type { Appointment, Expense } from './types/dashboard';
 
 type Theme = 'light' | 'dark';
 
-function App() {
+interface AppProps {
+  activeView: NavigationView;
+}
+
+function App({ activeView }: AppProps) {
   const { user, spendingByCategory } = dashboardData;
   const [appointments, setAppointments] = useState<Appointment[]>(
     dashboardData.appointments,
   );
   const [expenses, setExpenses] = useState<Expense[]>(dashboardData.expenses);
-  const [activeView, setActiveView] =
-    useState<NavigationView>('dashboard');
-  const [theme, setTheme] = useState<Theme>(() =>
-    window.localStorage.getItem('bill-manager-theme') === 'dark'
-      ? 'dark'
-      : 'light',
-  );
+  const [theme, setTheme] = useState<Theme>('light');
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem('bill-manager-theme', theme);
-  }, [theme]);
-
-  function navigateTo(view: NavigationView) {
-    setActiveView(view);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+    const savedTheme = window.localStorage.getItem('bill-manager-theme');
+    const initialTheme = savedTheme === 'dark' ? 'dark' : 'light';
+    setTheme(initialTheme);
+    document.documentElement.dataset.theme = initialTheme;
+  }, []);
 
   function saveAppointment(
     appointment: Omit<Appointment, 'id'>,
@@ -57,17 +53,17 @@ function App() {
 
   return (
     <div className="app-shell" data-theme={theme}>
-      <Sidebar
-        activeView={activeView}
-        onNavigate={navigateTo}
-      />
+      <Sidebar activeView={activeView} />
       <div className="app-content">
         <Header
           user={user}
           theme={theme}
-          onToggleTheme={() =>
-            setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
-          }
+          onToggleTheme={() => {
+            const nextTheme = theme === 'dark' ? 'light' : 'dark';
+            setTheme(nextTheme);
+            document.documentElement.dataset.theme = nextTheme;
+            window.localStorage.setItem('bill-manager-theme', nextTheme);
+          }}
         />
         {activeView === 'dashboard' && (
           <main className="dashboard">

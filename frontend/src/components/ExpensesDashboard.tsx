@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import type { Expense, SpendingCategory } from '../types/dashboard';
 import { ExpenseCard } from './ExpenseCard';
 import { ExpensePieChart } from './ExpensePieChart';
-import '../css/ExpensesDashboard.css';
 
 type PeriodFilter = 'all' | 'month' | 'date';
 

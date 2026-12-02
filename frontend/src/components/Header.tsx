@@ -1,5 +1,4 @@
 import type { User } from '../types/dashboard';
-import '../css/Header.css';
 
 interface HeaderProps {
   user: User;

@@ -1,4 +1,3 @@
-import '../css/RecordActions.css';
 
 interface RecordActionsProps {
   label: string;

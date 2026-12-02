@@ -1,15 +1,8 @@
-import '../css/Sidebar.css';
-
-export type NavigationView =
-  | 'dashboard'
-  | 'agenda'
-  | 'expenses'
-  | 'settings'
-  | 'charts';
+import Link from 'next/link';
+import type { NavigationView } from '../types/navigation';
 
 interface SidebarProps {
   activeView: NavigationView;
-  onNavigate: (view: NavigationView) => void;
 }
 
 const navigationItems: Array<{
@@ -72,7 +65,7 @@ function NavigationIcon({ name }: { name: NavigationView }) {
   );
 }
 
-export function Sidebar({ activeView, onNavigate }: SidebarProps) {
+export function Sidebar({ activeView }: SidebarProps) {
   return (
     <div className="sidebar-dock">
       <aside className="sidebar">
@@ -87,20 +80,19 @@ export function Sidebar({ activeView, onNavigate }: SidebarProps) {
           aria-label="Navegação principal"
         >
           {navigationItems.map((item) => (
-            <button
+            <Link
               key={item.id}
+              href={`/${item.id}`}
               className={`sidebar__link ${
                 activeView === item.id ? 'sidebar__link--active' : ''
               }`}
-              type="button"
               title={item.label}
               aria-label={item.label}
               aria-current={activeView === item.id ? 'page' : undefined}
-              onClick={() => onNavigate(item.id)}
             >
               <NavigationIcon name={item.icon} />
               <span className="sidebar__link-label">{item.label}</span>
-            </button>
+            </Link>
           ))}
         </nav>
       </aside>

@@ -1,5 +1,4 @@
 import type { SpendingCategory } from '../types/dashboard';
-import '../css/ExpensePieChart.css';
 
 interface ExpensePieChartProps {
   spendingByCategory: SpendingCategory[];

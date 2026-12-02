@@ -1,6 +1,6 @@
 # Bill Manager
 
-Monorepo inicial do Bill Manager, com frontend em React e backend em NestJS.
+Monorepo inicial do Bill Manager, com frontend em Next.js e backend em NestJS.
 
 ## Requisitos
 
@@ -25,7 +25,7 @@ npm install
 npm run dev
 ```
 
-O frontend fica disponível em `http://localhost:5173` e a API em `http://localhost:3000`. A rota `GET /health` verifica a disponibilidade do backend.
+O frontend Next.js fica disponível em `http://localhost:5173` e a API NestJS em `http://localhost:3000`. A rota `GET /health` verifica a disponibilidade do backend; o Next.js encaminha essa rota para a API durante o desenvolvimento.
 
 ## Dados de demonstração
 

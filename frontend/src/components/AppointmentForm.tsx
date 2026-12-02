@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { Appointment } from '../types/dashboard';
-import '../css/AppointmentForm.css';
 
 type AppointmentDraft = Omit<Appointment, 'id'>;
 type AppointmentFormValues = Omit<AppointmentDraft, 'daysFromNow'> & {

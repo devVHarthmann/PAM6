@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { Expense } from '../types/dashboard';
-import '../css/ExpenseForm.css';
 
 type ExpenseDraft = Omit<Expense, 'id'>;
 
