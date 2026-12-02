@@ -51,11 +51,56 @@ O fim precisa ser posterior ao início.
 }
 ```
 
-### `dividas`
+### `contas` e `dividas`
+
+`/contas` unifica contas mensais e dívidas. `/dividas` continua disponível como
+alias compatível e sempre cria/lista somente registros do tipo `divida`.
 
 Campos: `titulo`, `descricao` (opcional), `valor` positivo com até duas casas
-decimais, `vencimento` (`YYYY-MM-DD`) e `status` opcional (`pendente`, `paga`
-ou `atrasada`).
+decimais, `vencimento` (`YYYY-MM-DD`), `categoria` (opcional) e `tipo`
+(`conta` ou `divida`, padrão `conta` em `/contas`).
+
+```json
+{
+  "titulo": "Internet",
+  "valor": 119.9,
+  "vencimento": "2026-12-10",
+  "tipo": "conta",
+  "categoria": "servicos",
+  "recorrenteMensal": true,
+  "recorrenciaTerminaEm": "2027-12-10"
+}
+```
+
+O status começa como `pendente`. Pagamentos são lançados no histórico; um
+pagamento parcial mantém a conta pendente e, ao quitar o saldo, ela passa a
+`paga`. `statusExibicao` retorna `atrasada` quando o vencimento passou sem
+quitação; esse estado é calculado pela data e não armazenado como estado
+permanente.
+
+- `POST /contas/:id/pagamentos` registra pagamento integral ou parcial.
+- `GET /contas/:id/pagamentos` lista o histórico de pagamentos.
+- `PATCH /contas/:id/cancelar` cancela uma conta pendente.
+- `PATCH /contas/:id/reativar` reativa uma conta cancelada.
+- `PATCH /contas/recorrencias/:id/desativar` interrompe novas ocorrências; a
+  recorrência pode ser obtida no campo `recorrencia` da conta.
+
+Pagamento:
+
+```json
+{
+  "valor": 50,
+  "pagoEm": "2026-12-01T10:00:00-03:00",
+  "metodo": "pix",
+  "observacao": "Pagamento parcial"
+}
+```
+
+Contas com `recorrenteMensal: true` geram a ocorrência do mês automaticamente.
+Se o dia não existir em um mês (por exemplo, dia 31 em fevereiro), a cobrança
+vence no último dia daquele mês. A geração é idempotente e retoma ocorrências
+perdidas após reinício. Contas recorrentes devem ser desativadas pela rota de
+recorrência, não editadas como uma ocorrência individual.
 
 ### `lancamentos`
 
@@ -70,9 +115,25 @@ Metas mensais com `titulo`, `valorAlvo`, `ano`, `mes` (1 a 12) e `tipo`
 
 ### `GET /dashboard/resumo?ano=2026&mes=11`
 
-Retorna despesas, receitas, saldo e dívidas pendentes do usuário, metas do mês
-e uma série de despesas/receitas por mês no ano solicitado, adequada para
-gráficos. `ano` e `mes` são opcionais e usam o período atual como padrão.
+Retorna despesas, receitas, saldo, dívidas pendentes, contas pendentes, metas
+com progresso e uma série de despesas/receitas por mês no ano solicitado,
+adequada para gráficos. `ano` e `mes` são opcionais e usam o período atual como
+padrão. O saldo pendente considera o valor restante após pagamentos parciais.
+
+## Alterações do banco
+
+A nova migração renomeia `dividas` para `contas` sem descartar os registros.
+Dívidas anteriores mantêm o tipo `divida`; cobranças anteriores atrasadas
+continuam pendentes e são apresentadas como atrasadas pela data. Registros que
+já estavam pagos recebem um pagamento histórico de compatibilidade.
+Faça backup do PostgreSQL antes de aplicar a migração. Reverter essa migração
+remove os novos históricos de pagamento e configurações de recorrência.
+
+As tabelas financeiras agora validam valores positivos, status/tipos válidos e
+saldo pago não superior ao valor. Pagamentos ficam em histórico próprio. O
+usuário também registra status ativo, fuso horário e último acesso; compromissos
+registram estado, localização e lembrete, com validação do período; metas e
+lançamentos têm restrições de domínio e índices.
 
 ## Banco e configuração
 

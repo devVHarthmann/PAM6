@@ -14,10 +14,13 @@
 - Contas com nome de usuário, nome, e-mail, telefone e senha armazenada com hash.
 - Compromissos vinculados à conta, com início e fim.
 - Dívidas com valor, vencimento e status.
+- Contas a pagar e dívidas unificadas por tipo, com pagamentos parciais,
+  histórico de pagamentos e recorrência mensal.
 - Lançamentos de despesas e receitas categorizados e datados.
 - Metas mensais para limite de gastos ou economia.
 - Resumo mensal e série anual para dashboard e gráficos, sempre isolados por conta.
 - Autenticação por token JWT nas rotas privadas.
+- Estado ativo, fuso horário e último acesso para administrar contas de usuário.
 
 Google OAuth e verificação de e-mail fazem parte da evolução planejada; ainda
 precisam de credenciais e configuração de provedor de envio.
