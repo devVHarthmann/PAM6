@@ -15,6 +15,9 @@
   --accent-soft: #e1f2ef;
   --accent-on: #fff;
   --focus-ring: rgb(36 127 114 / 28%);
+  --ambient-glow: rgb(36 127 114 / 9%);
+  --surface-shadow: 0 2px 8px rgb(22 32 40 / 5%);
+  --surface-shadow-hover: 0 12px 28px rgb(22 32 40 / 10%);
   color: var(--text-primary);
   background: var(--page-bg);
   font-synthesis: none;
@@ -39,20 +42,33 @@
   --accent-soft: #293f3c;
   --accent-on: #fff;
   --focus-ring: rgb(85 183 163 / 32%);
+  --ambient-glow: rgb(85 183 163 / 8%);
+  --surface-shadow: 0 2px 10px rgb(0 0 0 / 16%);
+  --surface-shadow-hover: 0 14px 30px rgb(0 0 0 / 28%);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background: var(--page-bg);
+  background:
+    radial-gradient(
+      1100px 460px at 50% -300px,
+      var(--ambient-glow),
+      transparent 75%
+    ),
+    var(--page-bg);
   color: var(--text-primary);
   transition:
-    background-color 200ms ease,
+    background-color 280ms ease,
     color 200ms ease;
 }
 
@@ -70,6 +86,10 @@ a:focus-visible {
 ::selection {
   background: var(--accent-soft);
   color: var(--text-primary);
+}
+
+:focus-visible {
+  outline-color: var(--accent);
 }
 
 :root[data-theme="dark"] .app-header,
@@ -254,22 +274,20 @@ a:focus-visible {
 .expense-form-dialog,
 .appointment-form-dialog {
   transition:
-    background-color 200ms ease,
-    border-color 200ms ease,
-    color 200ms ease;
+    background-color 240ms ease,
+    border-color 240ms ease,
+    color 240ms ease,
+    box-shadow 240ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body,
-  .app-header,
-  .sidebar,
-  .appointment-card,
-  .pie-panel,
-  .expenses-list,
-  .expense-card,
-  .user-profile,
-  .expense-form-dialog,
-  .appointment-form-dialog {
-    transition: none;
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { Appointment } from '../types/dashboard';
 
 interface AppointmentCardProps {
@@ -18,14 +19,20 @@ function getAppointmentDate(daysFromNow: number): string {
 }
 
 export function AppointmentCard({ appointment }: AppointmentCardProps) {
+  const [appointmentDate, setAppointmentDate] = useState('');
+
+  useEffect(() => {
+    setAppointmentDate(getAppointmentDate(appointment.daysFromNow));
+  }, [appointment.daysFromNow]);
+
   return (
     <article
       className="appointment-card"
       data-category={appointment.category}
     >
       <div className="appointment-card__topline">
-        <span className="appointment-card__date">
-          {getAppointmentDate(appointment.daysFromNow)}
+        <span className="appointment-card__date" aria-hidden={!appointmentDate}>
+          {appointmentDate || '\u00a0'}
         </span>
         <span className="appointment-card__time">{appointment.time}</span>
       </div>

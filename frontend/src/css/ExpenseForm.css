@@ -51,6 +51,16 @@
   cursor: pointer;
   font-size: 1.25rem;
   line-height: 1;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.expense-form-dialog__close:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  transform: rotate(6deg);
 }
 
 .expense-form {
@@ -79,6 +89,10 @@
   color: #25272b;
   font: inherit;
   font-size: 0.82rem;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
 }
 
 .expense-form input:focus,
@@ -111,12 +125,32 @@
   font: inherit;
   font-size: 0.78rem;
   font-weight: 650;
+  transition:
+    background-color 170ms ease,
+    color 170ms ease,
+    border-color 170ms ease,
+    transform 170ms ease,
+    box-shadow 170ms ease;
+}
+
+.expense-form__actions button:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.expense-form__actions button:active {
+  transform: scale(0.98);
 }
 
 .expense-form__actions .expense-form__submit {
   border-color: var(--accent);
   background: var(--accent);
   color: #fff;
+  box-shadow: 0 4px 10px rgb(36 127 114 / 20%);
+}
+
+.expense-form__actions .expense-form__submit:hover {
+  background: var(--accent-hover);
 }
 
 @keyframes expense-backdrop-in {

@@ -2,6 +2,15 @@ export interface User {
   firstName: string;
   fullName: string;
   email: string;
+  phone: string;
+  role: string;
+  company: string;
+  location: string;
+  pronouns: string;
+  birthDate: string;
+  memberSince: string;
+  bio: string;
+  interests: string[];
 }
 
 export interface Appointment {

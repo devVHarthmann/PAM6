@@ -32,6 +32,18 @@
   gap: 12px;
 }
 
+.appointments-grid > .appointment-card {
+  animation: rise-in 420ms cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+}
+
+.appointments-grid > .appointment-card:nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.appointments-grid > .appointment-card:nth-child(3) {
+  animation-delay: 120ms;
+}
+
 @media (max-width: 900px) {
   .appointments-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

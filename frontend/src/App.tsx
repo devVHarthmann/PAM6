@@ -10,6 +10,7 @@ import { Sidebar } from './components/Sidebar';
 import type { NavigationView } from './types/navigation';
 import { UpcomingAppointments } from './components/UpcomingAppointments';
 import type { Appointment, Expense } from './types/dashboard';
+import { ProfilePage } from './components/ProfilePage';
 
 type Theme = 'light' | 'dark';
 
@@ -97,12 +98,11 @@ function App({ activeView }: AppProps) {
             }
           />
         )}
-        {(activeView === 'settings' || activeView === 'charts') && (
+        {activeView === 'settings' && <ProfilePage user={dashboardData.user} />}
+        {activeView === 'charts' && (
           <main
             className="empty-page"
-            aria-label={
-              activeView === 'settings' ? 'Configurações' : 'Gráficos'
-            }
+            aria-label="Gráficos"
           />
         )}
       </div>

@@ -13,7 +13,7 @@ const navigationItems: Array<{
   { id: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
   { id: 'expenses', label: 'Gastos', icon: 'expenses' },
   { id: 'agenda', label: 'Agenda', icon: 'agenda' },
-  { id: 'settings', label: 'Configurações', icon: 'settings' },
+  { id: 'settings', label: 'Meu perfil', icon: 'settings' },
   { id: 'charts', label: 'Gráficos', icon: 'charts' },
 ];
 

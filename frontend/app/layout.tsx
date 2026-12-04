@@ -13,6 +13,7 @@ import '@/css/Header.css';
 import '@/css/RecordActions.css';
 import '@/css/Sidebar.css';
 import '@/css/UpcomingAppointments.css';
+import '@/css/ProfilePage.css';
 
 export const metadata: Metadata = {
   title: 'Bill Manager',
@@ -23,7 +24,7 @@ export default function RootLayout({
 }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="pt-BR">
-      <body>{children}</body>
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

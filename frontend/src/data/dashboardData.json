@@ -2,7 +2,16 @@
   "user": {
     "firstName": "Marina",
     "fullName": "Marina Costa",
-    "email": "marina.costa@example.com"
+    "email": "marina.costa@example.com",
+    "phone": "+55 (11) 99876-5432",
+    "role": "Gerente de projetos",
+    "company": "Estúdio Horizonte",
+    "location": "São Paulo, SP",
+    "pronouns": "Ela/dela",
+    "birthDate": "14 de agosto de 1994",
+    "memberSince": "Março de 2024",
+    "bio": "Organizada por natureza, apaixonada por boas ideias, viagens e projetos que ajudam pessoas a viverem com mais equilíbrio.",
+    "interests": ["Produtividade", "Viagens", "Arquitetura", "Bem-estar"]
   },
   "appointments": [
     {

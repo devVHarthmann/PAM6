@@ -1,4 +1,5 @@
 import type { User } from '../types/dashboard';
+import Link from 'next/link';
 
 interface HeaderProps {
   user: User;
@@ -40,12 +41,16 @@ export function Header({ user, theme, onToggleTheme }: HeaderProps) {
             </svg>
           )}
         </button>
-        <div className="user-profile" aria-label={`Usuário: ${user.fullName}`}>
+        <Link
+          className="user-profile"
+          href="/settings"
+          aria-label={`Abrir perfil de ${user.fullName}`}
+        >
           <span className="user-profile__avatar" aria-hidden="true">
             {user.firstName.slice(0, 1)}
           </span>
           <span className="user-profile__name">{user.fullName}</span>
-        </div>
+        </Link>
       </div>
     </header>
   );

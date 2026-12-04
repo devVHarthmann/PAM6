@@ -17,15 +17,24 @@
   color: #55575c;
   cursor: pointer;
   transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    border-color 150ms ease;
+    background-color 170ms ease,
+    color 170ms ease,
+    border-color 170ms ease,
+    transform 170ms ease,
+    box-shadow 170ms ease;
 }
 
 .record-actions__button:hover {
   border-color: var(--accent);
   background: var(--accent);
   color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgb(36 127 114 / 20%);
+}
+
+.record-actions__button:active {
+  transform: scale(0.94);
+  box-shadow: none;
 }
 
 .record-actions__button--remove:hover {
