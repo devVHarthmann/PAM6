@@ -1,7 +1,6 @@
-# Gerenciador financeiro e agenda
+# Bill Manager
 
-Monorepo para um gerenciador de gastos e metas mensais, com agenda, dívidas,
-API em NestJS e interface React.
+Monorepo inicial do Bill Manager, com frontend em Next.js e backend em NestJS.
 
 ## Requisitos
 
@@ -40,6 +39,11 @@ O frontend fica disponível em `http://localhost:5173` e a API em
 do backend. Para os endpoints protegidos, obtenha um token usando
 `POST /auth/registrar` ou `POST /auth/login` e envie
 `Authorization: Bearer <token>`.
+O frontend Next.js fica disponível em `http://localhost:5173` e a API NestJS em `http://localhost:3000`. A rota `GET /health` verifica a disponibilidade do backend; o Next.js encaminha essa rota para a API durante o desenvolvimento.
+
+## Dados de demonstração
+
+O dashboard, a agenda e os gastos usam dados fictícios de `frontend/src/data/dashboardData.json`. Adicionar, editar e remover registros funciona apenas no estado do frontend; as alterações são perdidas ao atualizar a página e ainda não são enviadas ao backend.
 
 Consulte [docs/api.md](docs/api.md) para os endpoints, payloads e integrações
 planejadas.

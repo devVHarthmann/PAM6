@@ -1,0 +1,140 @@
+.pie-panel {
+  display: grid;
+  gap: 10px;
+  min-height: 100%;
+  padding: 13px;
+  border: 1px solid #dedfe2;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: var(--surface-shadow);
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    background-color 200ms ease;
+}
+
+.pie-panel__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pie-panel__heading h3 {
+  margin: 0;
+  color: #34363a;
+  font-size: 0.83rem;
+}
+
+.pie-panel__heading p {
+  margin: 3px 0 0;
+  color: #777a80;
+  font-size: 0.68rem;
+}
+
+.pie-panel__period {
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: #ededee;
+  color: #55575c;
+  font-size: 0.65rem;
+  font-weight: 650;
+}
+
+.pie-panel__chart-row {
+  display: grid;
+  min-height: 136px;
+  place-items: center;
+  padding: 2px 0;
+}
+
+.pie-chart {
+  display: grid;
+  width: 132px;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  filter: drop-shadow(0 5px 12px rgb(34 49 79 / 10%));
+  animation: chart-enter 520ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+@keyframes chart-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.pie-chart__center {
+  display: flex;
+  width: 65%;
+  aspect-ratio: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.pie-chart__center span {
+  color: #777a80;
+  font-size: 0.64rem;
+}
+
+.pie-chart__center strong {
+  margin-top: 4px;
+  color: #25272b;
+  font-size: 0.78rem;
+  letter-spacing: -0.03em;
+}
+
+.pie-legend {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 9px 0 0;
+  border-top: 1px solid #e5e5e7;
+  list-style: none;
+}
+
+.pie-legend li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  color: #66696f;
+  font-size: 0.68rem;
+}
+
+.pie-legend__swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.pie-legend__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pie-legend strong {
+  color: #45474b;
+  font-size: 0.67rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .pie-panel {
+    min-height: auto;
+  }
+
+  .pie-chart {
+    width: 132px;
+  }
+}

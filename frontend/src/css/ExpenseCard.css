@@ -1,0 +1,80 @@
+.expense-card {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+  border: 1px solid #e5e5e7;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(22 32 40 / 3%);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.expense-card:hover {
+  transform: translateY(-2px);
+  border-color: rgb(36 127 114 / 30%);
+  box-shadow: 0 7px 16px rgb(22 32 40 / 8%);
+}
+
+.expense-card--manageable {
+  grid-template-columns: 30px minmax(0, 1fr) auto 60px;
+}
+
+.expense-card__icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 9px;
+  background: #ededee;
+  color: #45474b;
+  font-size: 0.72rem;
+  font-weight: 750;
+}
+
+.expense-card__details {
+  min-width: 0;
+}
+
+.expense-card__details h4 {
+  overflow: hidden;
+  margin: 0 0 4px;
+  color: #34363a;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.expense-card__details p {
+  overflow: hidden;
+  margin: 0;
+  color: #777a80;
+  font-size: 0.64rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.expense-card__amount {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+.expense-card__amount strong {
+  color: #25272b;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.expense-card__amount span {
+  color: #66696f;
+  font-size: 0.62rem;
+  font-weight: 650;
+}
