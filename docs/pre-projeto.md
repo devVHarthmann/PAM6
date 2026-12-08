@@ -2,16 +2,21 @@
 
 ## Visão geral
 
-Este repositório inicia uma aplicação de agenda organizada como monorepo: interface web em React e API em NestJS.
+Este repositório contém uma aplicação de gerenciamento financeiro e agenda
+organizada como monorepo: interface web em React e API em NestJS.
 
 ## Escopo inicial
 
 - Aplicação React servida pelo Vite.
-- API NestJS com endpoint de saúde.
-- Estrutura reservada para o domínio de compromissos.
+- API REST NestJS 12 com TypeORM e PostgreSQL.
+- Contas com autenticação JWT.
+- Compromissos, dívidas, lançamentos financeiros e metas mensais.
+- Contas e dívidas unificadas, histórico de pagamentos e geração de cobranças
+  recorrentes mensais.
+- Agregados mensais para uso em dashboard e gráficos.
 
 ## Decisões em aberto
 
-- Regras e campos de um compromisso.
-- Banco de dados e estratégia de persistência.
-- Autenticação e autorização.
+- Integração do login OAuth com Google.
+- Provedor e templates para confirmação de e-mail.
+- Recuperação de senha e demais fluxos de conta.

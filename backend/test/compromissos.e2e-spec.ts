@@ -1,15 +1,16 @@
 import { INestApplication } from '@nestjs/common';
+import { afterAll, beforeAll, describe, it } from '@jest/globals';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { AppModule } from '../src/app.module';
-import { configurarApp } from '../src/configurar-app';
+import { AppController } from '../src/app.controller.js';
+import { configurarApp } from '../src/configurar-app.js';
 
 describe('Health (e2e)', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
+      controllers: [AppController],
     }).compile();
 
     app = moduleRef.createNestApplication();
