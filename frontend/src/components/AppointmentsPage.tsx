@@ -1,0 +1,95 @@
+import { useState } from 'react';
+import type { Appointment } from '../types/dashboard';
+import { AppointmentCard } from './AppointmentCard';
+import { AppointmentForm } from './AppointmentForm';
+import { RecordActions } from './RecordActions';
+
+type AppointmentDraft = Omit<Appointment, 'id'>;
+type AppointmentDialog =
+  | { mode: 'create' }
+  | { mode: 'edit'; appointment: Appointment }
+  | null;
+
+interface AppointmentsPageProps {
+  appointments: Appointment[];
+  onSave: (appointment: AppointmentDraft, id?: string) => void;
+  onRemove: (id: string) => void;
+}
+
+export function AppointmentsPage({
+  appointments,
+  onSave,
+  onRemove,
+}: AppointmentsPageProps) {
+  const [dialog, setDialog] = useState<AppointmentDialog>(null);
+  const sortedAppointments = [...appointments].sort(
+    (first, second) => first.daysFromNow - second.daysFromNow,
+  );
+
+  function saveAppointment(appointment: AppointmentDraft) {
+    onSave(
+      appointment,
+      dialog?.mode === 'edit' ? dialog.appointment.id : undefined,
+    );
+    setDialog(null);
+  }
+
+  function removeAppointment(appointment: Appointment) {
+    if (window.confirm(`Remover o compromisso "${appointment.title}"?`)) {
+      onRemove(appointment.id);
+    }
+  }
+
+  return (
+    <main className="dashboard">
+      <section
+        id="agenda-section"
+        className="appointments-page"
+        aria-labelledby="appointments-page-title"
+      >
+        <header className="appointments-page__heading">
+          <div>
+            <p>Organização pessoal</p>
+            <h1 id="appointments-page-title">Agenda</h1>
+          </div>
+          <button
+            className="management-add-button"
+            type="button"
+            onClick={() => setDialog({ mode: 'create' })}
+          >
+            <span aria-hidden="true">+</span>
+            Adicionar compromisso
+          </button>
+        </header>
+
+        {sortedAppointments.length > 0 ? (
+          <div className="appointments-page__grid">
+            {sortedAppointments.map((appointment) => (
+              <div className="appointment-entry" key={appointment.id}>
+                <AppointmentCard appointment={appointment} />
+                <RecordActions
+                  label={appointment.title}
+                  onEdit={() => setDialog({ mode: 'edit', appointment })}
+                  onRemove={() => removeAppointment(appointment)}
+                />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="appointments-page__empty">
+            Nenhum compromisso cadastrado. Adicione o primeiro à sua agenda.
+          </p>
+        )}
+      </section>
+      {dialog && (
+        <AppointmentForm
+          appointment={
+            dialog.mode === 'edit' ? dialog.appointment : undefined
+          }
+          onClose={() => setDialog(null)}
+          onSave={saveAppointment}
+        />
+      )}
+    </main>
+  );
+}

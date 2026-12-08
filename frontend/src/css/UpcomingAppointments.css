@@ -1,0 +1,58 @@
+.appointments-section {
+  display: grid;
+  gap: 10px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  color: #25272b;
+  font-size: 1.05rem;
+  letter-spacing: -0.025em;
+}
+
+.section-heading__count {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #e9eaec;
+  color: #34363a;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.appointments-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.appointments-grid > .appointment-card {
+  animation: rise-in 420ms cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+}
+
+.appointments-grid > .appointment-card:nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.appointments-grid > .appointment-card:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+@media (max-width: 900px) {
+  .appointments-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .appointments-grid {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+}

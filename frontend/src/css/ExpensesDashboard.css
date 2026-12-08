@@ -1,0 +1,336 @@
+.expenses-dashboard {
+  display: grid;
+  gap: 10px;
+}
+
+.expenses-dashboard__heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.expenses-dashboard__heading h2 {
+  margin: 0;
+  color: #25272b;
+  font-size: 1.05rem;
+  letter-spacing: -0.025em;
+}
+
+.expenses-dashboard__summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.management-add-button {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  transition:
+    background-color 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.management-add-button:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgb(36 127 114 / 22%);
+}
+
+.management-add-button:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+
+.management-add-button span {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.expenses-dashboard__total {
+  color: #25272b;
+  font-size: 1rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.expenses-dashboard__total small {
+  color: #73767c;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.expenses-dashboard__layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.78fr) minmax(0, 1.5fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.expenses-list {
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #dedfe2;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: var(--surface-shadow);
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    background-color 200ms ease;
+}
+
+.expenses-list:hover,
+.pie-panel:hover {
+  border-color: rgb(36 127 114 / 24%);
+  box-shadow: var(--surface-shadow-hover);
+}
+
+.expenses-list__toolbar {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) auto;
+  gap: 11px;
+}
+
+.search-field {
+  display: flex;
+  min-width: 0;
+  height: 36px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  border: 1px solid #dedfe2;
+  border-radius: 9px;
+  background: #fafafa;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.search-field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.search-field__icon {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: #777a80;
+  stroke-linecap: round;
+  stroke-width: 1.7;
+}
+
+.search-field input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #25272b;
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.search-field input::placeholder {
+  color: #85888e;
+}
+
+.search-field input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+.period-filters {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px;
+  border-radius: 9px;
+  background: #f0f0f1;
+}
+
+.period-filters button {
+  min-height: 30px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #66696f;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 650;
+  white-space: nowrap;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.period-filters button:hover {
+  color: #25272b;
+  transform: translateY(-1px);
+}
+
+.period-filters button.is-selected {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 12%);
+}
+
+.period-filters button:active {
+  transform: scale(0.97);
+}
+
+.period-filters button:focus-visible,
+.date-filter input:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.date-filter {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #dedfe2;
+  border-radius: 9px;
+  color: #66696f;
+  font-size: 0.78rem;
+}
+
+.date-filter input {
+  border: 0;
+  background: transparent;
+  color: #34363a;
+  font: inherit;
+}
+
+.expenses-list__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 1px 7px;
+}
+
+.expenses-list__heading h3 {
+  margin: 0;
+  color: #34363a;
+  font-size: 0.82rem;
+}
+
+.expenses-list__heading span {
+  color: #777a80;
+  font-size: 0.68rem;
+}
+
+.expenses-list__items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.expenses-list__items > .expense-card {
+  animation: rise-in 380ms cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+}
+
+.expenses-list__items > .expense-card:nth-child(2) {
+  animation-delay: 35ms;
+}
+
+.expenses-list__items > .expense-card:nth-child(3) {
+  animation-delay: 70ms;
+}
+
+.expenses-list__items > .expense-card:nth-child(4) {
+  animation-delay: 105ms;
+}
+
+.expenses-list__empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 18px 12px;
+  border: 1px dashed #d4d5d8;
+  border-radius: 10px;
+  color: #66696f;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+@media (max-width: 1080px) {
+  .expenses-dashboard__layout {
+    grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.2fr);
+  }
+
+  .expenses-list__toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .period-filters {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 760px) {
+  .expenses-dashboard__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .expenses-list__toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .expenses-dashboard__heading {
+    align-items: center;
+    gap: 10px;
+  }
+
+  .expenses-dashboard__summary {
+    align-items: flex-end;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .expenses-list {
+    padding: 11px;
+  }
+
+  .expenses-list__toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .period-filters {
+    justify-content: space-between;
+  }
+
+  .period-filters button {
+    flex: 1;
+    padding: 0 7px;
+    font-size: 0.71rem;
+  }
+
+  .expenses-list__items {
+    grid-template-columns: 1fr;
+  }
+}
