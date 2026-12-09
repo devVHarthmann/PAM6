@@ -8,9 +8,22 @@ import { Usuario } from '../usuarios/usuario.entity.js';
 import { PagamentoConta } from '../contas/pagamento-conta.entity.js';
 import { RecorrenciaConta } from '../contas/recorrencia-conta.entity.js';
 
+const databaseUrl =
+  process.env.TYPEORM_MIGRATION === 'true'
+    ? process.env.DATABASE_URL_UNPOOLED
+    : process.env.DATABASE_URL;
+
+if (!databaseUrl) {
+  throw new Error(
+    process.env.TYPEORM_MIGRATION === 'true'
+      ? 'DATABASE_URL_UNPOOLED is required for TypeORM migrations.'
+      : 'DATABASE_URL is required.',
+  );
+}
+
 export default new DataSource({
   type: 'postgres',
-  url: process.env.DATABASE_URL,
+  url: databaseUrl,
   entities: [
     Usuario,
     Compromisso,

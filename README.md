@@ -30,7 +30,8 @@ npm run backend:dev
 
 Configure `JWT_SECRET` em `backend/.env` com um segredo aleatório de no mínimo
 32 caracteres (copie `backend/.env.example` como ponto de partida); a URL do
-banco é injetada pelo Neon CLI.
+banco é injetada pelo Neon CLI. O comando de migração usa a conexão direta
+`DATABASE_URL_UNPOOLED`; o backend usa a conexão padrão para consultas.
 
 ## Executar o frontend
 
