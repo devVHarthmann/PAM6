@@ -7,6 +7,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   Put,
 } from '@nestjs/common';
 import {
@@ -16,14 +17,18 @@ import {
 import { ContaDto, PagamentoContaDto } from './conta.dto.js';
 import { TipoConta } from './conta.entity.js';
 import { ContasService } from './contas.service.js';
+import { ContasQueryDto } from './contas-query.dto.js';
 
 @Controller('contas')
 export class ContasController {
   constructor(private readonly service: ContasService) {}
 
   @Get()
-  listar(@CurrentUser() usuario: UsuarioAutenticado) {
-    return this.service.listar(usuario.id);
+  listar(
+    @CurrentUser() usuario: UsuarioAutenticado,
+    @Query() query: ContasQueryDto,
+  ) {
+    return this.service.listar(usuario.id, query);
   }
 
   @Get(':id/pagamentos')
@@ -104,8 +109,11 @@ export class DividasController {
   constructor(private readonly service: ContasService) {}
 
   @Get()
-  listar(@CurrentUser() usuario: UsuarioAutenticado) {
-    return this.service.listar(usuario.id, TipoConta.DIVIDA);
+  listar(
+    @CurrentUser() usuario: UsuarioAutenticado,
+    @Query() query: ContasQueryDto,
+  ) {
+    return this.service.listar(usuario.id, query, TipoConta.DIVIDA);
   }
 
   @Get(':id/pagamentos')

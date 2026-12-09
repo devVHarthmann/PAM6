@@ -7,10 +7,15 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Cron } from '@nestjs/schedule';
 import { DataSource, EntityManager, Repository } from 'typeorm';
+import {
+  executeListQuery,
+  inclusiveDateEnd,
+} from '../common/list-query.util.js';
 import { Conta, StatusConta, TipoConta } from './conta.entity.js';
 import { ContaDto, PagamentoContaDto } from './conta.dto.js';
 import { PagamentoConta } from './pagamento-conta.entity.js';
 import { RecorrenciaConta } from './recorrencia-conta.entity.js';
+import { ContasQueryDto } from './contas-query.dto.js';
 
 @Injectable()
 export class ContasService implements OnModuleInit {
@@ -70,17 +75,54 @@ export class ContasService implements OnModuleInit {
     }
   }
 
-  listar(usuarioId: string, tipo?: TipoConta) {
-    return this.contas
-      .find({
-        where: {
-          usuario: { id: usuarioId },
-          ...(tipo ? { tipo } : {}),
-        },
-        relations: { recorrencia: true },
-        order: { vencimento: 'ASC', criadoEm: 'ASC' },
-      })
-      .then((contas) => contas.map((conta) => this.apresentar(conta)));
+  async listar(
+    usuarioId: string,
+    filters: ContasQueryDto,
+    tipoFixo?: TipoConta,
+  ) {
+    const query = this.contas
+      .createQueryBuilder('conta')
+      .leftJoinAndSelect('conta.recorrencia', 'recorrencia')
+      .innerJoin('conta.usuario', 'usuario')
+      .where('usuario.id = :usuarioId', { usuarioId })
+      .orderBy('conta.vencimento', 'ASC')
+      .addOrderBy('conta.criadoEm', 'ASC');
+    const tipo = tipoFixo ?? filters.tipo;
+    if (tipo) query.andWhere('conta.tipo = :tipo', { tipo });
+    if (filters.status === 'atrasada') {
+      query
+        .andWhere('conta.status = :pendente', {
+          pendente: StatusConta.PENDENTE,
+        })
+        .andWhere('conta.vencimento < :hoje', {
+          hoje: new Date().toISOString().slice(0, 10),
+        });
+    } else if (filters.status) {
+      query.andWhere('conta.status = :status', { status: filters.status });
+    }
+    if (filters.categoria) {
+      query.andWhere('conta.categoria = :categoria', {
+        categoria: filters.categoria,
+      });
+    }
+    if (filters.from) {
+      query.andWhere('conta.vencimento >= :from', { from: filters.from });
+    }
+    if (filters.to) {
+      query.andWhere('conta.vencimento < :to', {
+        to: inclusiveDateEnd(filters.to).slice(0, 10),
+      });
+    }
+    if (filters.q) {
+      query.andWhere('(conta.titulo ILIKE :q OR conta.descricao ILIKE :q)', {
+        q: `%${filters.q}%`,
+      });
+    }
+    const result = await executeListQuery(query, filters);
+    return {
+      ...result,
+      data: result.data.map((conta) => this.apresentar(conta)),
+    };
   }
 
   async buscar(usuarioId: string, id: string, tipo?: TipoConta) {

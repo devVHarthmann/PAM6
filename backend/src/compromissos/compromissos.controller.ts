@@ -6,6 +6,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   Put,
 } from '@nestjs/common';
 import {
@@ -14,14 +15,18 @@ import {
 } from '../auth/current-user.decorator.js';
 import { CriarCompromissoDto } from './compromisso.schema.js';
 import { CompromissosService } from './compromissos.service.js';
+import { CompromissosQueryDto } from './compromissos-query.dto.js';
 
 @Controller('compromissos')
 export class CompromissosController {
   constructor(private readonly compromissosService: CompromissosService) {}
 
   @Get()
-  listar(@CurrentUser() usuario: UsuarioAutenticado) {
-    return this.compromissosService.listar(usuario.id);
+  listar(
+    @CurrentUser() usuario: UsuarioAutenticado,
+    @Query() query: CompromissosQueryDto,
+  ) {
+    return this.compromissosService.listar(usuario.id, query);
   }
 
   @Get(':id')

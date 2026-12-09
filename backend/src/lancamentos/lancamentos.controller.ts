@@ -6,6 +6,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   Put,
 } from '@nestjs/common';
 import {
@@ -14,14 +15,18 @@ import {
 } from '../auth/current-user.decorator.js';
 import { LancamentoDto } from './lancamento.dto.js';
 import { LancamentosService } from './lancamentos.service.js';
+import { LancamentosQueryDto } from './lancamentos-query.dto.js';
 
 @Controller('lancamentos')
 export class LancamentosController {
   constructor(private readonly service: LancamentosService) {}
 
   @Get()
-  listar(@CurrentUser() usuario: UsuarioAutenticado) {
-    return this.service.listar(usuario.id);
+  listar(
+    @CurrentUser() usuario: UsuarioAutenticado,
+    @Query() query: LancamentosQueryDto,
+  ) {
+    return this.service.listar(usuario.id, query);
   }
 
   @Get(':id')

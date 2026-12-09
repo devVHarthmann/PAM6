@@ -5,6 +5,11 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import {
+  executeListQuery,
+  inclusiveDateEnd,
+} from '../common/list-query.util.js';
+import { CompromissosQueryDto } from './compromissos-query.dto.js';
 import { CriarCompromissoDto } from './compromisso.schema.js';
 import { Compromisso } from './compromisso.entity.js';
 
@@ -15,11 +20,34 @@ export class CompromissosService {
     private readonly repository: Repository<Compromisso>,
   ) {}
 
-  listar(usuarioId: string) {
-    return this.repository.find({
-      where: { usuario: { id: usuarioId } },
-      order: { inicio: 'ASC' },
-    });
+  listar(usuarioId: string, filters: CompromissosQueryDto) {
+    const query = this.repository
+      .createQueryBuilder('compromisso')
+      .innerJoin('compromisso.usuario', 'usuario')
+      .where('usuario.id = :usuarioId', { usuarioId })
+      .orderBy('compromisso.inicio', 'ASC');
+    if (filters.status) {
+      query.andWhere('compromisso.status = :status', {
+        status: filters.status,
+      });
+    }
+    if (filters.from) {
+      query.andWhere('compromisso.inicio >= :from', {
+        from: `${filters.from}T00:00:00.000Z`,
+      });
+    }
+    if (filters.to) {
+      query.andWhere('compromisso.inicio < :to', {
+        to: inclusiveDateEnd(filters.to),
+      });
+    }
+    if (filters.q) {
+      query.andWhere(
+        '(compromisso.titulo ILIKE :q OR compromisso.descricao ILIKE :q)',
+        { q: `%${filters.q}%` },
+      );
+    }
+    return executeListQuery(query, filters);
   }
 
   async buscar(usuarioId: string, id: string) {

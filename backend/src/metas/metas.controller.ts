@@ -6,6 +6,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   Put,
 } from '@nestjs/common';
 import {
@@ -14,14 +15,18 @@ import {
 } from '../auth/current-user.decorator.js';
 import { MetaDto } from './meta.dto.js';
 import { MetasService } from './metas.service.js';
+import { MetasQueryDto } from './metas-query.dto.js';
 
 @Controller('metas')
 export class MetasController {
   constructor(private readonly service: MetasService) {}
 
   @Get()
-  listar(@CurrentUser() usuario: UsuarioAutenticado) {
-    return this.service.listar(usuario.id);
+  listar(
+    @CurrentUser() usuario: UsuarioAutenticado,
+    @Query() query: MetasQueryDto,
+  ) {
+    return this.service.listar(usuario.id, query);
   }
 
   @Get(':id')

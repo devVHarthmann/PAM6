@@ -37,10 +37,18 @@ Os seguintes recursos têm operações `GET` (lista e `/:id`), `POST`, `PUT /:id
 e `DELETE /:id`. Os registros são automaticamente associados ao usuário do
 token; não envie `usuarioId`.
 
+As rotas de listagem aceitam paginação (`page`, padrão `1`; `limit`, padrão
+`20`, máximo `100`) e busca textual opcional (`q`). O formato da resposta é
+`{ "data": [...], "pagination": { "page", "limit", "total", "totalPages" } }`.
+Nas rotas com campos de data, `from` e `to` usam `YYYY-MM-DD` e ambos os
+limites são inclusivos.
+
 ### `compromissos`
 
 Campos: `titulo`, `descricao` (opcional), `inicio` e `fim` em formato ISO-8601.
 O fim precisa ser posterior ao início.
+Filtros adicionais: `status` (`agendado`, `concluido` ou `cancelado`) e
+`from`/`to`, aplicados à data de início.
 
 ```json
 {
@@ -59,6 +67,8 @@ alias compatível e sempre cria/lista somente registros do tipo `divida`.
 Campos: `titulo`, `descricao` (opcional), `valor` positivo com até duas casas
 decimais, `vencimento` (`YYYY-MM-DD`), `categoria` (opcional) e `tipo`
 (`conta` ou `divida`, padrão `conta` em `/contas`).
+Filtros adicionais: `tipo`, `status` (`pendente`, `paga`, `cancelada` ou
+`atrasada`), `categoria` exata e intervalo `from`/`to` sobre vencimento.
 
 ```json
 {
@@ -106,12 +116,14 @@ recorrência, não editadas como uma ocorrência individual.
 
 Registra despesas e receitas para relatórios: `titulo`, `descricao` (opcional),
 `valor`, `data` (`YYYY-MM-DD`), `tipo` (`despesa` ou `receita`) e `categoria`
-(opcional).
+(opcional). A listagem permite filtrar por `tipo`, `categoria` exata e
+intervalo `from`/`to` sobre a data.
 
 ### `metas`
 
 Metas mensais com `titulo`, `valorAlvo`, `ano`, `mes` (1 a 12) e `tipo`
-(`limite_gastos` ou `economia`).
+(`limite_gastos` ou `economia`). A listagem pode filtrar por `ano`, `mes`,
+`tipo` e pelo título com `q`.
 
 ### `GET /dashboard/resumo?ano=2026&mes=11`
 
