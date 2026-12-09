@@ -8,6 +8,20 @@ import {
   type DashboardSummary,
   type GoalInput,
 } from '../api/api';
+import {
+  SortControls,
+  type SortDirection,
+  type SortOption,
+} from './SortControls';
+
+type GoalSortField = 'title' | 'type' | 'target' | 'progress';
+
+const goalSortOptions: readonly SortOption<GoalSortField>[] = [
+  { value: 'title', label: 'Título alfabético' },
+  { value: 'type', label: 'Tipo de meta' },
+  { value: 'target', label: 'Valor-alvo' },
+  { value: 'progress', label: 'Progresso' },
+];
 
 const currency = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
@@ -155,6 +169,9 @@ export function GoalsPage() {
   const [period, setPeriod] = useState(currentPeriod);
   const [goals, setGoals] = useState<ApiGoal[]>([]);
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
+  const [sortField, setSortField] = useState<GoalSortField>('title');
+  const [sortDirection, setSortDirection] =
+    useState<SortDirection>('asc');
   const [dialog, setDialog] = useState<
     { mode: 'create' } | { mode: 'edit'; goal: ApiGoal } | null
   >(null);
@@ -230,6 +247,28 @@ export function GoalsPage() {
   const progressById = new Map(
     summary?.metas.map((goal) => [goal.id, goal]) ?? [],
   );
+  const sortedVisibleGoals = [...visibleGoals].sort((first, second) => {
+    let comparison: number;
+    if (sortField === 'target') {
+      comparison = Number(first.valorAlvo) - Number(second.valorAlvo);
+    } else if (sortField === 'progress') {
+      comparison =
+        (progressById.get(first.id)?.progresso ?? 0) -
+        (progressById.get(second.id)?.progresso ?? 0);
+    } else {
+      const getValue = (goal: ApiGoal) =>
+        sortField === 'title'
+          ? goal.titulo
+          : goal.tipo === 'economia'
+            ? 'Economia'
+            : 'Limite de gastos';
+      comparison = getValue(first).localeCompare(getValue(second), 'pt-BR', {
+        sensitivity: 'base',
+        numeric: true,
+      });
+    }
+    return sortDirection === 'asc' ? comparison : -comparison;
+  });
 
   return (
     <main className="management-page">
@@ -261,6 +300,13 @@ export function GoalsPage() {
             }}
           />
         </label>
+        <SortControls
+          field={sortField}
+          direction={sortDirection}
+          options={goalSortOptions}
+          onFieldChange={setSortField}
+          onDirectionChange={setSortDirection}
+        />
         <span>{visibleGoals.length} metas</span>
       </div>
 
@@ -271,9 +317,9 @@ export function GoalsPage() {
       )}
       {loading ? (
         <p className="management-empty">Carregando metas...</p>
-      ) : visibleGoals.length ? (
+      ) : sortedVisibleGoals.length ? (
         <div className="goal-grid">
-          {visibleGoals.map((goal) => {
+          {sortedVisibleGoals.map((goal) => {
             const progress = progressById.get(goal.id);
             const percentage = progress?.percentual ?? 0;
             const progressWidth = Math.min(Math.max(percentage, 0), 100);

@@ -8,9 +8,39 @@ import {
   type ApiAccount,
   type RegisterPaymentInput,
 } from '../api/api';
+import {
+  SortControls,
+  type SortDirection,
+  type SortOption,
+} from './SortControls';
 
 type AccountDialog =
   { mode: 'create' } | { mode: 'edit'; account: ApiAccount } | null;
+type AccountSortField =
+  | 'title'
+  | 'category'
+  | 'type'
+  | 'status'
+  | 'date'
+  | 'amount'
+  | 'remaining';
+type PaymentSortField = 'date' | 'amount' | 'method';
+
+const accountSortOptions: readonly SortOption<AccountSortField>[] = [
+  { value: 'title', label: 'Título alfabético' },
+  { value: 'category', label: 'Categoria' },
+  { value: 'type', label: 'Tipo' },
+  { value: 'status', label: 'Status' },
+  { value: 'date', label: 'Vencimento' },
+  { value: 'amount', label: 'Valor total' },
+  { value: 'remaining', label: 'Saldo restante' },
+];
+
+const paymentSortOptions: readonly SortOption<PaymentSortField>[] = [
+  { value: 'date', label: 'Data do pagamento' },
+  { value: 'amount', label: 'Valor' },
+  { value: 'method', label: 'Método' },
+];
 
 const currency = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
@@ -341,6 +371,21 @@ interface PaymentHistoryProps {
 }
 
 function PaymentHistory({ account, payments, onClose }: PaymentHistoryProps) {
+  const [sortField, setSortField] = useState<PaymentSortField>('date');
+  const [sortDirection, setSortDirection] =
+    useState<SortDirection>('desc');
+  const sortedPayments = [...payments].sort((first, second) => {
+    const comparison =
+      sortField === 'amount'
+        ? Number(first.valor) - Number(second.valor)
+        : (sortField === 'date' ? first.pagoEm : first.metodo ?? '').localeCompare(
+            sortField === 'date' ? second.pagoEm : second.metodo ?? '',
+            'pt-BR',
+            { sensitivity: 'base', numeric: true },
+          );
+    return sortDirection === 'asc' ? comparison : -comparison;
+  });
+
   return (
     <div className="management-backdrop" role="presentation">
       <section
@@ -358,24 +403,33 @@ function PaymentHistory({ account, payments, onClose }: PaymentHistoryProps) {
             ×
           </button>
         </header>
-        {payments.length ? (
-          <ul className="payment-history">
-            {payments.map((payment) => (
-              <li key={payment.id}>
-                <div>
-                  <strong>{currency.format(Number(payment.valor))}</strong>
-                  <span>{payment.metodo || 'Método não informado'}</span>
-                </div>
-                <time dateTime={payment.pagoEm}>
-                  {new Intl.DateTimeFormat('pt-BR', {
-                    dateStyle: 'medium',
-                    timeStyle: 'short',
-                  }).format(new Date(payment.pagoEm))}
-                </time>
-                {payment.observacao && <p>{payment.observacao}</p>}
-              </li>
-            ))}
-          </ul>
+        {sortedPayments.length ? (
+          <>
+            <SortControls
+              field={sortField}
+              direction={sortDirection}
+              options={paymentSortOptions}
+              onFieldChange={setSortField}
+              onDirectionChange={setSortDirection}
+            />
+            <ul className="payment-history">
+              {sortedPayments.map((payment) => (
+                <li key={payment.id}>
+                  <div>
+                    <strong>{currency.format(Number(payment.valor))}</strong>
+                    <span>{payment.metodo || 'Método não informado'}</span>
+                  </div>
+                  <time dateTime={payment.pagoEm}>
+                    {new Intl.DateTimeFormat('pt-BR', {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    }).format(new Date(payment.pagoEm))}
+                  </time>
+                  {payment.observacao && <p>{payment.observacao}</p>}
+                </li>
+              ))}
+            </ul>
+          </>
         ) : (
           <p className="management-empty">Nenhum pagamento registrado.</p>
         )}
@@ -393,6 +447,9 @@ export function BillsPage() {
     payments: AccountPayment[];
   } | null>(null);
   const [filter, setFilter] = useState<'todas' | 'conta' | 'divida'>('todas');
+  const [sortField, setSortField] = useState<AccountSortField>('date');
+  const [sortDirection, setSortDirection] =
+    useState<SortDirection>('asc');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -486,9 +543,39 @@ export function BillsPage() {
     }
   }
 
-  const visibleAccounts = accounts.filter(
-    (account) => filter === 'todas' || account.tipo === filter,
-  );
+  const visibleAccounts = accounts
+    .filter((account) => filter === 'todas' || account.tipo === filter)
+    .sort((first, second) => {
+      let comparison: number;
+      if (sortField === 'amount') {
+        comparison = Number(first.valor) - Number(second.valor);
+      } else if (sortField === 'remaining') {
+        comparison =
+          Number(first.valor) -
+          Number(first.valorPago) -
+          (Number(second.valor) - Number(second.valorPago));
+      } else {
+        const getValue = (account: ApiAccount) => {
+          switch (sortField) {
+            case 'title':
+              return account.titulo;
+            case 'category':
+              return account.categoria ?? '';
+            case 'type':
+              return account.tipo;
+            case 'status':
+              return statusLabel(account.statusExibicao);
+            case 'date':
+              return account.vencimento;
+          }
+        };
+        comparison = getValue(first).localeCompare(getValue(second), 'pt-BR', {
+          sensitivity: 'base',
+          numeric: true,
+        });
+      }
+      return sortDirection === 'asc' ? comparison : -comparison;
+    });
 
   return (
     <main className="management-page">
@@ -523,6 +610,13 @@ export function BillsPage() {
             <option value="divida">Dívidas</option>
           </select>
         </label>
+        <SortControls
+          field={sortField}
+          direction={sortDirection}
+          options={accountSortOptions}
+          onFieldChange={setSortField}
+          onDirectionChange={setSortDirection}
+        />
         <span>{visibleAccounts.length} registros</span>
       </div>
 
