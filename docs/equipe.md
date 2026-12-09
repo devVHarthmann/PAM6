@@ -1,14 +1,9 @@
 # Equipe do projeto
 
-> Modelo base substituível. Preencha os campos entre colchetes, confirme a distribuição com a equipe e atualize responsabilidades conforme o escopo e as entregas acordadas. Uma pessoa pode acumular papéis se a equipe decidir; nesse caso, registre isso explicitamente.
-
 ## Identificação
 
-- **Projeto:** [nome do projeto]
-- **Turma/equipe:** [identificação]
-- **Período:** [início] a [fim]
-- **Canal de comunicação:** [canal]
-- **Repositório:** [URL]
+- **Projeto:** Bill Manager
+- **Período:** 30/11/2026 a 14/12/2026
 
 ## Papéis e responsabilidades
 
