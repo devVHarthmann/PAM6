@@ -12,6 +12,7 @@ faz as chamadas por rotas do próprio servidor e mantém o token em cookie
 
 ### `POST /auth/registrar`
 
+**Resposta de sucesso — `200 OK`:**
 ```json
 {
   "username": "maria.silva",
@@ -76,6 +77,17 @@ decimais, `vencimento` (`YYYY-MM-DD`), `categoria` (opcional) e `tipo`
 }
 ```
 
+| Campo | Tipo | Descrição |
+| --- | --- | --- |
+| `status` | string | Estado da API. O valor documentado é `ok`. |
+
+Não há parâmetros de caminho, query ou corpo para esta operação.
+
+Até essa definição, não há rotas de compromissos publicadas neste documento como contratos implementados.
+
+## Manutenção
+
+Ao implementar ou alterar um endpoint, atualizar esta página junto com o código e registrar método HTTP, rota, parâmetros, corpo, respostas de sucesso e erros, além de exemplos reais validados. Não incluir segredos ou dados pessoais nos exemplos.
 O status começa como `pendente`. Pagamentos são lançados no histórico; um
 pagamento parcial mantém a conta pendente e, ao quitar o saldo, ela passa a
 `paga`. `statusExibicao` retorna `atrasada` quando o vencimento passou sem

@@ -1,0 +1,20 @@
+# Equipe do projeto
+
+## Identificação
+
+- **Projeto:** Bill Manager
+- **Período:** 30/11/2026 a 14/12/2026
+
+## Papéis e responsabilidades
+
+| Papel | Pessoa responsável | Responsabilidades | Entregas/indicadores |
+| --- | --- | --- | --- |
+| Líder de Projeto (Product Owner) | Bruno Da Rosa Soarez | Define e protege o escopo do MVP; mantém o Kanban atualizado; conduz a reunião de início de cada aula; é o contato com o usuário real; organiza a apresentação. | Kanban e milestones atualizados; release de cada aula; pré-projeto; roteiro da apresentação. |
+| Analista de Requisitos e Documentação | Arthur Vargas | Levanta e escreve requisitos e casos de uso; mantém README e documentação da API; mantém a pasta `docs/`; consolida o relatório. | Documento de requisitos; README; relatório; documentação atualizada em `docs/`. |
+| Desenvolvedor(a) Front-end | Vitor Harthmann | Desenvolve telas, navegação e formulários com validação; integra o frontend à API; implementa layout responsivo; publica o frontend. | Código em `frontend/`; frontend publicado e validado nos fluxos acordados. |
+| Desenvolvedor(a) Back-end e Banco de Dados | William Flores | Modela os dados e o DER; implementa entidades TypeORM e módulos/controllers/services do NestJS; aplica validação com Zod; implementa regras de negócio, incluindo o tratamento de conflito de horário acordado. | Código em `backend/src/`; DER; entidades e regras documentadas/testadas. |
+| Engenheiro(a) de Qualidade e DevOps | Gabriel Brandão | Escreve e mantém testes e2e com Vitest; verifica que `npm run test:e2e` passa antes de cada integração; configura bancos no Neon; publica a API no Render; cuida das variáveis de ambiente e da planilha de casos de teste. | Testes em `backend/test/`; API publicada; planilha de casos de teste; execução de testes registrada. |
+
+
+
+
