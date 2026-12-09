@@ -3,6 +3,8 @@
 > **Status:** proposta inicial sujeita a validação com o usuário real e com a equipe. Substitua os campos entre colchetes após a definição.
 
 ## Identificação
+Este repositório contém uma aplicação de gerenciamento financeiro e agenda
+organizada como monorepo: interface web em React e API em NestJS.
 
 - **Projeto:** [nome do projeto]
 - **Equipe/turma:** [equipe ou turma]
@@ -11,6 +13,13 @@
 - **Usuário real/representante:** [nome ou perfil, mediante autorização]
 
 ## Contexto e problema
+- Aplicação React servida pelo Vite.
+- API REST NestJS 12 com TypeORM e PostgreSQL.
+- Contas com autenticação JWT.
+- Compromissos, dívidas, lançamentos financeiros e metas mensais.
+- Contas e dívidas unificadas, histórico de pagamentos e geração de cobranças
+  recorrentes mensais.
+- Agregados mensais para uso em dashboard e gráficos.
 
 A proposta é desenvolver uma aplicação web de agenda. O repositório já contém a estrutura inicial de um monorepo com interface React e API NestJS, além de um endpoint de saúde. Ainda é necessário conversar com o usuário real para confirmar como ele organiza compromissos, quais dificuldades enfrenta e quais informações são indispensáveis.
 
@@ -99,3 +108,6 @@ A confirmar pela equipe. Possíveis itens a deixar para depois do MVP: integraç
 - Tratamento de conflito de horário e fuso horário.
 - Persistência, autenticação e autorização.
 - Critérios de aceite, datas dos marcos e plano de implantação.
+- Integração do login OAuth com Google.
+- Provedor e templates para confirmação de e-mail.
+- Recuperação de senha e demais fluxos de conta.

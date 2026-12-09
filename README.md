@@ -111,6 +111,7 @@ JWT_EXPIRES_IN_SECONDS=86400
 ```powershell
 cd backend
 npm install
+# Revise a branch/banco de destino antes de executar migrations
 npm run migration:run
 npm run start:dev
 ```

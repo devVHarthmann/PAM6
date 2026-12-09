@@ -1,0 +1,181 @@
+.appointment-form-backdrop {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgb(0 0 0 / 42%);
+  animation: appointment-backdrop-in 160ms ease-out;
+}
+
+.appointment-form-dialog {
+  width: min(100%, 500px);
+  max-height: min(90vh, 680px);
+  overflow: auto;
+  padding: 23px;
+  border: 1px solid #dedfe2;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 20px 70px rgb(0 0 0 / 20%);
+  animation: appointment-dialog-in 200ms ease-out;
+}
+
+.appointment-form-dialog__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.appointment-form-dialog__heading p {
+  margin: 0 0 5px;
+  color: #777a80;
+  font-size: 0.72rem;
+}
+
+.appointment-form-dialog__heading h2 {
+  margin: 0;
+  color: #25272b;
+  font-size: 1.25rem;
+}
+
+.appointment-form-dialog__close {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: #f0f0f1;
+  color: #45474b;
+  cursor: pointer;
+  font-size: 1.25rem;
+  line-height: 1;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.appointment-form-dialog__close:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  transform: rotate(6deg);
+}
+
+.appointment-form {
+  display: grid;
+  gap: 14px;
+}
+
+.appointment-form label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: #45474b;
+  font-size: 0.76rem;
+  font-weight: 650;
+}
+
+.appointment-form input,
+.appointment-form select {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid #dedfe2;
+  border-radius: 8px;
+  background: #fff;
+  color: #25272b;
+  font: inherit;
+  font-size: 0.82rem;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.appointment-form input:focus,
+.appointment-form select:focus {
+  border-color: var(--accent);
+  outline: 3px solid var(--focus-ring);
+}
+
+.appointment-form__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.appointment-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 8px;
+}
+
+.appointment-form__actions button {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid #dedfe2;
+  border-radius: 8px;
+  background: #fff;
+  color: #45474b;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  transition:
+    background-color 170ms ease,
+    color 170ms ease,
+    border-color 170ms ease,
+    transform 170ms ease,
+    box-shadow 170ms ease;
+}
+
+.appointment-form__actions button:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.appointment-form__actions button:active {
+  transform: scale(0.98);
+}
+
+.appointment-form__actions .appointment-form__submit {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 4px 10px rgb(36 127 114 / 20%);
+}
+
+.appointment-form__actions .appointment-form__submit:hover {
+  background: var(--accent-hover);
+}
+
+@keyframes appointment-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes appointment-dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 480px) {
+  .appointment-form-dialog {
+    padding: 18px;
+  }
+
+  .appointment-form__row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appointment-form-backdrop,
+  .appointment-form-dialog {
+    animation: none;
+  }
+}
