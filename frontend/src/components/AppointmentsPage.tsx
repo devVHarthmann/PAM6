@@ -6,14 +6,12 @@ import { RecordActions } from './RecordActions';
 
 type AppointmentDraft = Omit<Appointment, 'id'>;
 type AppointmentDialog =
-  | { mode: 'create' }
-  | { mode: 'edit'; appointment: Appointment }
-  | null;
+  { mode: 'create' } | { mode: 'edit'; appointment: Appointment } | null;
 
 interface AppointmentsPageProps {
   appointments: Appointment[];
-  onSave: (appointment: AppointmentDraft, id?: string) => void;
-  onRemove: (id: string) => void;
+  onSave: (appointment: AppointmentDraft, id?: string) => Promise<void>;
+  onRemove: (id: string) => Promise<void>;
 }
 
 export function AppointmentsPage({
@@ -22,21 +20,23 @@ export function AppointmentsPage({
   onRemove,
 }: AppointmentsPageProps) {
   const [dialog, setDialog] = useState<AppointmentDialog>(null);
-  const sortedAppointments = [...appointments].sort(
-    (first, second) => first.daysFromNow - second.daysFromNow,
+  const sortedAppointments = [...appointments].sort((first, second) =>
+    `${first.date}T${first.time}`.localeCompare(
+      `${second.date}T${second.time}`,
+    ),
   );
 
-  function saveAppointment(appointment: AppointmentDraft) {
-    onSave(
+  async function saveAppointment(appointment: AppointmentDraft) {
+    await onSave(
       appointment,
       dialog?.mode === 'edit' ? dialog.appointment.id : undefined,
     );
     setDialog(null);
   }
 
-  function removeAppointment(appointment: Appointment) {
+  async function removeAppointment(appointment: Appointment) {
     if (window.confirm(`Remover o compromisso "${appointment.title}"?`)) {
-      onRemove(appointment.id);
+      await onRemove(appointment.id);
     }
   }
 
@@ -83,9 +83,7 @@ export function AppointmentsPage({
       </section>
       {dialog && (
         <AppointmentForm
-          appointment={
-            dialog.mode === 'edit' ? dialog.appointment : undefined
-          }
+          appointment={dialog.mode === 'edit' ? dialog.appointment : undefined}
           onClose={() => setDialog(null)}
           onSave={saveAppointment}
         />

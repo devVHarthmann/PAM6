@@ -5,15 +5,13 @@ import { ExpensesDashboard } from './ExpensesDashboard';
 
 type ExpenseDraft = Omit<Expense, 'id'>;
 type ExpenseDialog =
-  | { mode: 'create' }
-  | { mode: 'edit'; expense: Expense }
-  | null;
+  { mode: 'create' } | { mode: 'edit'; expense: Expense } | null;
 
 interface ExpensesPageProps {
   expenses: Expense[];
   spendingByCategory: SpendingCategory[];
-  onSave: (expense: ExpenseDraft, id?: string) => void;
-  onRemove: (id: string) => void;
+  onSave: (expense: ExpenseDraft, id?: string) => Promise<void>;
+  onRemove: (id: string) => Promise<void>;
 }
 
 export function ExpensesPage({
@@ -24,14 +22,17 @@ export function ExpensesPage({
 }: ExpensesPageProps) {
   const [dialog, setDialog] = useState<ExpenseDialog>(null);
 
-  function saveExpense(expense: ExpenseDraft) {
-    onSave(expense, dialog?.mode === 'edit' ? dialog.expense.id : undefined);
+  async function saveExpense(expense: ExpenseDraft) {
+    await onSave(
+      expense,
+      dialog?.mode === 'edit' ? dialog.expense.id : undefined,
+    );
     setDialog(null);
   }
 
-  function removeExpense(expense: Expense) {
+  async function removeExpense(expense: Expense) {
     if (window.confirm(`Remover o gasto "${expense.title}"?`)) {
-      onRemove(expense.id);
+      await onRemove(expense.id);
     }
   }
 

@@ -10,21 +10,24 @@ Monorepo inicial do Bill Manager, com frontend em Next.js e backend em NestJS.
 
 ## Preparar o banco de dados
 
-Crie o banco PostgreSQL `pam6` (ou ajuste `DATABASE_URL` no ambiente). A
-migração inicial cria as tabelas e índices do sistema.
+O projeto está configurado para usar PostgreSQL no Neon. O CLI grava as
+variáveis de conexão no `.env.local` da raiz; o backend carrega esse arquivo
+automaticamente. A aplicação usa `DATABASE_URL` (pooler), enquanto as
+migrations preferem `DATABASE_URL_UNPOOLED` (conexão direta).
 
 ## Executar o backend
 
 ```powershell
 cd backend
 npm install
+# Revise a branch/banco de destino antes de executar migrations
 npm run migration:run
 npm run start:dev
 ```
 
-Antes de executar, copie `backend/.env.example` para `backend/.env` e ajuste
-`DATABASE_URL` e `JWT_SECRET` (use um segredo aleatório com no mínimo 32
-caracteres).
+Configure `JWT_SECRET` no ambiente do backend com um segredo aleatório de no
+mínimo 32 caracteres. Não compartilhe nem versione arquivos de ambiente ou
+segredos.
 
 ## Executar o frontend
 
@@ -34,16 +37,18 @@ npm install
 npm run dev
 ```
 
-O frontend fica disponível em `http://localhost:5173` e a API em
-`http://localhost:3000`. A rota pública `GET /health` verifica a disponibilidade
-do backend. Para os endpoints protegidos, obtenha um token usando
-`POST /auth/registrar` ou `POST /auth/login` e envie
-`Authorization: Bearer <token>`.
-O frontend Next.js fica disponível em `http://localhost:5173` e a API NestJS em `http://localhost:3000`. A rota `GET /health` verifica a disponibilidade do backend; o Next.js encaminha essa rota para a API durante o desenvolvimento.
+O frontend Next.js fica disponível em `http://localhost:5173` e a API NestJS em
+`http://localhost:3000`. O Next.js encaminha `GET /health` e as chamadas da
+interface à API; por padrão, o backend fica em `http://localhost:3000`. Para
+usar outra URL, configure `API_PROXY_TARGET` no ambiente do frontend.
 
-## Dados de demonstração
+O cadastro e o login criam uma sessão em cookie `HttpOnly`; o JWT não fica
+acessível ao JavaScript do navegador. As rotas privadas do backend continuam
+exigindo `Authorization: Bearer <token>`, enviado pelo servidor Next.js. Não
+exponha `JWT_SECRET` nem `DATABASE_URL` no ambiente do frontend.
 
-O dashboard, a agenda e os gastos usam dados fictícios de `frontend/src/data/dashboardData.json`. Adicionar, editar e remover registros funciona apenas no estado do frontend; as alterações são perdidas ao atualizar a página e ainda não são enviadas ao backend.
+Dashboard, agenda, despesas, receitas, contas/dívidas, histórico de pagamentos,
+metas, gráficos e perfil consomem os endpoints autenticados; as alterações são
+persistidas pela API.
 
-Consulte [docs/api.md](docs/api.md) para os endpoints, payloads e integrações
-planejadas.
+Consulte [docs/api.md](docs/api.md) para os endpoints e payloads.

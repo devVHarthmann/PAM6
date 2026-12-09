@@ -1,0 +1,637 @@
+.management-page {
+  display: grid;
+  width: min(100% - 48px, 1440px);
+  gap: 16px;
+  margin: 0 auto;
+  padding: 22px 0 32px;
+}
+
+.management-page__heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.management-page__heading > div > p {
+  margin: 0 0 5px;
+  color: var(--text-muted, #777a80);
+  font-size: 0.78rem;
+}
+
+.management-page__heading h1 {
+  margin: 0;
+  color: var(--text-primary, #25272b);
+  font-size: clamp(1.45rem, 3vw, 2rem);
+}
+
+.management-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  color: var(--text-secondary, #62686a);
+  font-size: 0.84rem;
+}
+
+.management-toolbar label,
+.charts-year {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text-secondary, #62686a);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.management-toolbar select,
+.management-toolbar input,
+.charts-year input {
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--border, #dedfe2);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  color: var(--text-primary, #25272b);
+  font: inherit;
+}
+
+.management-empty {
+  margin: 0;
+  padding: 28px 18px;
+  border: 1px dashed var(--border, #dedfe2);
+  border-radius: 12px;
+  color: var(--text-secondary, #62686a);
+  text-align: center;
+}
+
+.management-error {
+  margin: 0;
+  color: #a52e3e;
+  font-size: 0.82rem;
+}
+
+.management-error--banner {
+  padding: 11px 14px;
+  border: 1px solid #e4a5ad;
+  border-radius: 9px;
+  background: #fff2f3;
+}
+
+.management-backdrop {
+  position: fixed;
+  z-index: 45;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgb(0 0 0 / 45%);
+}
+
+.management-dialog {
+  width: min(100%, 560px);
+  max-height: min(90vh, 760px);
+  overflow: auto;
+  padding: 23px;
+  border: 1px solid var(--border, #dedfe2);
+  border-radius: 16px;
+  background: var(--surface, #fff);
+  box-shadow: 0 20px 70px rgb(0 0 0 / 20%);
+}
+
+.management-dialog--narrow {
+  width: min(100%, 460px);
+}
+
+.management-dialog__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.management-dialog__heading p {
+  margin: 0 0 5px;
+  color: var(--text-muted, #777a80);
+  font-size: 0.75rem;
+}
+
+.management-dialog__heading h2 {
+  margin: 0;
+  color: var(--text-primary, #25272b);
+  font-size: 1.25rem;
+}
+
+.management-dialog__heading > button {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-muted, #f0f0f1);
+  color: var(--text-primary, #25272b);
+  cursor: pointer;
+  font-size: 1.2rem;
+}
+
+.management-form {
+  display: grid;
+  gap: 14px;
+}
+
+.management-form label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: var(--text-secondary, #45474b);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.management-form input:not([type='checkbox']),
+.management-form select,
+.management-form textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--border, #dedfe2);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  color: var(--text-primary, #25272b);
+  font: inherit;
+  font-size: 0.84rem;
+}
+
+.management-form textarea {
+  resize: vertical;
+}
+
+.management-form input:focus,
+.management-form select:focus,
+.management-form textarea:focus {
+  border-color: var(--accent, #247f72);
+  outline: 3px solid var(--focus-ring, rgb(36 127 114 / 15%));
+}
+
+.management-form__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.management-form__recurrence {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border, #dedfe2);
+  border-radius: 9px;
+}
+
+.management-form .management-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.management-checkbox input {
+  accent-color: var(--accent, #247f72);
+}
+
+.management-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 5px;
+}
+
+.management-form__actions button {
+  min-height: 39px;
+  padding: 0 14px;
+  border: 1px solid var(--border, #dedfe2);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  color: var(--text-secondary, #45474b);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.management-form__actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.management-form__actions .management-primary {
+  border-color: var(--accent, #247f72);
+  background: var(--accent, #247f72);
+  color: #fff;
+}
+
+.management-help {
+  margin: 0;
+  color: var(--text-secondary, #62686a);
+  font-size: 0.86rem;
+}
+
+.bill-list {
+  display: grid;
+  gap: 12px;
+}
+
+.bill-card {
+  padding: 18px;
+  border: 1px solid var(--border, #e1e5e3);
+  border-radius: 13px;
+  background: var(--surface, #fff);
+  box-shadow: 0 4px 14px rgb(20 30 28 / 3%);
+}
+
+.bill-card__title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.bill-card__kind,
+.goal-card__type {
+  color: var(--text-muted, #777a80);
+  font-size: 0.73rem;
+}
+
+.bill-card h2,
+.goal-card h2 {
+  margin: 4px 0 0;
+  color: var(--text-primary, #25272b);
+  font-size: 1.05rem;
+}
+
+.bill-card__main > p {
+  margin: 10px 0 0;
+  color: var(--text-secondary, #62686a);
+  font-size: 0.85rem;
+}
+
+.bill-status {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #f0f2f1;
+  color: #62686a;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.bill-status--pendente {
+  background: #fff4dc;
+  color: #91611b;
+}
+
+.bill-status--atrasada {
+  background: #fff0f1;
+  color: #a52e3e;
+}
+
+.bill-status--paga {
+  background: #e7f5ef;
+  color: #287353;
+}
+
+.bill-status--cancelada {
+  background: #f0f0f1;
+  color: #6b6f73;
+}
+
+.bill-card__metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.bill-card__metrics span,
+.goal-card__values span {
+  display: grid;
+  gap: 4px;
+  color: var(--text-muted, #777a80);
+  font-size: 0.73rem;
+}
+
+.bill-card__metrics strong,
+.goal-card__values strong {
+  color: var(--text-primary, #25272b);
+  font-size: 0.85rem;
+}
+
+.bill-card .bill-card__recurring {
+  color: var(--accent, #247f72);
+  font-size: 0.76rem;
+}
+
+.bill-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.bill-card__actions button,
+.goal-card__actions button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border, #dedfe2);
+  border-radius: 7px;
+  background: var(--surface, #fff);
+  color: var(--text-secondary, #45474b);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.74rem;
+}
+
+.bill-card__actions button:hover,
+.goal-card__actions button:hover {
+  border-color: var(--accent, #247f72);
+  color: var(--accent, #247f72);
+}
+
+.bill-card__actions button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.payment-history {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.payment-history li {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--border, #dedfe2);
+  border-radius: 9px;
+}
+
+.payment-history li > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.payment-history strong {
+  color: var(--text-primary, #25272b);
+}
+
+.payment-history span,
+.payment-history time,
+.payment-history p {
+  color: var(--text-secondary, #62686a);
+  font-size: 0.78rem;
+}
+
+.payment-history p {
+  margin: 0;
+}
+
+.goal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.goal-card {
+  display: grid;
+  gap: 15px;
+  padding: 18px;
+  border: 1px solid var(--border, #e1e5e3);
+  border-radius: 13px;
+  background: var(--surface, #fff);
+}
+
+.goal-card > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.goal-card__actions {
+  display: flex;
+  gap: 6px;
+}
+
+.goal-card__values {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.goal-progress {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-muted, #edf0ef);
+}
+
+.goal-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent, #247f72);
+  transition: width 180ms ease;
+}
+
+.goal-card__footer {
+  margin: -7px 0 0;
+  color: var(--text-secondary, #62686a);
+  font-size: 0.78rem;
+}
+
+.chart-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.chart-summary article {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--border, #e1e5e3);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+}
+
+.chart-summary span {
+  color: var(--text-secondary, #62686a);
+  font-size: 0.8rem;
+}
+
+.chart-summary strong {
+  color: var(--text-primary, #25272b);
+  font-size: 1.15rem;
+}
+
+.chart-panel {
+  padding: 20px;
+  border: 1px solid var(--border, #e1e5e3);
+  border-radius: 13px;
+  background: var(--surface, #fff);
+}
+
+.chart-panel__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.chart-panel__heading h2 {
+  margin: 0;
+  color: var(--text-primary, #25272b);
+  font-size: 1rem;
+}
+
+.chart-panel__heading p {
+  margin: 5px 0 0;
+  color: var(--text-muted, #777a80);
+  font-size: 0.78rem;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--text-secondary, #62686a);
+  font-size: 0.76rem;
+}
+
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chart-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+
+.chart-legend__expense,
+.monthly-chart__bar--expense {
+  background: #d86776;
+}
+
+.chart-legend__income,
+.monthly-chart__bar--income {
+  background: #247f72;
+}
+
+.monthly-chart {
+  display: grid;
+  height: 280px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 24px;
+  padding: 12px 0 0;
+  border-bottom: 1px solid var(--border, #dedfe2);
+}
+
+.monthly-chart__month {
+  display: grid;
+  min-width: 0;
+  grid-template-rows: 1fr auto;
+  gap: 8px;
+  color: var(--text-muted, #777a80);
+  font-size: 0.7rem;
+  text-align: center;
+}
+
+.monthly-chart__bars {
+  display: flex;
+  min-height: 0;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  border-bottom: 1px dashed var(--border, #e5e8e7);
+}
+
+.monthly-chart__bar {
+  width: min(35%, 18px);
+  min-height: 0;
+  border-radius: 4px 4px 0 0;
+}
+
+.chart-note {
+  margin: 12px 0 0;
+  color: var(--text-muted, #777a80);
+  font-size: 0.76rem;
+}
+
+@media (max-width: 760px) {
+  .management-page {
+    width: min(100% - 36px, 1440px);
+  }
+
+  .bill-card__metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .goal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .monthly-chart {
+    gap: 4px;
+  }
+}
+
+@media (max-width: 520px) {
+  .management-page__heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .management-page__heading .management-add-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .management-toolbar {
+    align-items: flex-start;
+  }
+
+  .management-form__row,
+  .chart-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .management-dialog {
+    padding: 18px;
+  }
+
+  .monthly-chart {
+    height: 220px;
+    gap: 2px;
+  }
+
+  .monthly-chart__month {
+    font-size: 0.62rem;
+  }
+
+  .chart-panel {
+    padding: 14px 10px;
+  }
+
+  .chart-panel__heading {
+    flex-direction: column;
+  }
+}

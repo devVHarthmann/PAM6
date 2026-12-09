@@ -6,6 +6,10 @@ exigem `Authorization: Bearer <token>`.
 
 ## Autenticação
 
+O contrato HTTP da API usa JWT Bearer nas rotas privadas. O frontend Next.js
+faz as chamadas por rotas do próprio servidor e mantém o token em cookie
+`HttpOnly`, sem expô-lo ao JavaScript do navegador.
+
 ### `POST /auth/registrar`
 
 ```json

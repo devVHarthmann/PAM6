@@ -5,9 +5,10 @@ interface HeaderProps {
   user: User;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
+  onSignOut: () => void;
 }
 
-export function Header({ user, theme, onToggleTheme }: HeaderProps) {
+export function Header({ user, theme, onToggleTheme, onSignOut }: HeaderProps) {
   return (
     <header className="app-header">
       <a className="brand" href="/" aria-label="Bill Manager, início">
@@ -51,6 +52,9 @@ export function Header({ user, theme, onToggleTheme }: HeaderProps) {
           </span>
           <span className="user-profile__name">{user.fullName}</span>
         </Link>
+        <button className="sign-out-button" type="button" onClick={onSignOut}>
+          Sair
+        </button>
       </div>
     </header>
   );
