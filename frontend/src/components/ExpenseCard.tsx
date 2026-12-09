@@ -3,6 +3,7 @@ import { RecordActions } from './RecordActions';
 
 interface ExpenseCardProps {
   expense: Expense;
+  transactionLabel?: string;
   onEdit?: () => void;
   onRemove?: () => void;
 }
@@ -22,7 +23,12 @@ function formatDate(date: string): string {
     .replace(/\./g, '');
 }
 
-export function ExpenseCard({ expense, onEdit, onRemove }: ExpenseCardProps) {
+export function ExpenseCard({
+  expense,
+  transactionLabel = 'Despesa',
+  onEdit,
+  onRemove,
+}: ExpenseCardProps) {
   return (
     <article
       className={`expense-card ${
@@ -41,7 +47,7 @@ export function ExpenseCard({ expense, onEdit, onRemove }: ExpenseCardProps) {
       </div>
       <div className="expense-card__amount">
         <strong>{currency.format(expense.amount)}</strong>
-        <span>{expense.status}</span>
+        <span>{transactionLabel}</span>
       </div>
       {onEdit && onRemove && (
         <RecordActions

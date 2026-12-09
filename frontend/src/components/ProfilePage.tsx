@@ -4,7 +4,7 @@ interface ProfilePageProps {
   user: User;
 }
 
-function ProfileIcon({ name }: { name: 'phone' | 'email' | 'location' | 'work' }) {
+function ProfileIcon({ name }: { name: 'phone' | 'email' | 'location' }) {
   if (name === 'phone') {
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -58,17 +58,20 @@ export function ProfilePage({ user }: ProfilePageProps) {
       <section className="profile-hero" aria-label="Resumo do perfil">
         <div className="profile-hero__banner" aria-hidden="true" />
         <div className="profile-hero__content">
-          <div className="profile-avatar" aria-label={`Avatar de ${user.fullName}`}>
+          <div
+            className="profile-avatar"
+            aria-label={`Avatar de ${user.fullName}`}
+          >
             {initials}
           </div>
           <div className="profile-identity">
             <h2>{user.fullName}</h2>
-            <p>{user.role}</p>
-            <span>{user.location}</span>
+            <p>@{user.username}</p>
+            <span>{user.timezone}</span>
           </div>
           <span className="profile-status">
             <span aria-hidden="true" />
-            Perfil ativo
+            {user.active ? 'Perfil ativo' : 'Perfil inativo'}
           </span>
         </div>
       </section>
@@ -76,14 +79,13 @@ export function ProfilePage({ user }: ProfilePageProps) {
       <div className="profile-layout">
         <section className="profile-card profile-card--about">
           <div className="profile-card__heading">
-            <h2>Sobre mim</h2>
+            <h2>Conta</h2>
           </div>
-          <p className="profile-bio">{user.bio}</p>
-          <div className="profile-interests" aria-label="Interesses">
-            {user.interests.map((interest) => (
-              <span key={interest}>{interest}</span>
-            ))}
-          </div>
+          <p className="profile-bio">
+            {user.emailVerified
+              ? 'Seu e-mail está verificado.'
+              : 'Seu e-mail ainda não foi verificado.'}
+          </p>
         </section>
 
         <section className="profile-card">
@@ -91,15 +93,17 @@ export function ProfilePage({ user }: ProfilePageProps) {
             <h2>Contato</h2>
           </div>
           <div className="profile-contact-list">
-            <a href={`tel:${user.phone.replace(/[^\d+]/g, '')}`}>
-              <span className="profile-contact__icon">
-                <ProfileIcon name="phone" />
-              </span>
-              <span>
-                <small>Telefone</small>
-                <strong>{user.phone}</strong>
-              </span>
-            </a>
+            {user.phone && (
+              <a href={`tel:${user.phone.replace(/[^\d+]/g, '')}`}>
+                <span className="profile-contact__icon">
+                  <ProfileIcon name="phone" />
+                </span>
+                <span>
+                  <small>Telefone</small>
+                  <strong>{user.phone}</strong>
+                </span>
+              </a>
+            )}
             <a href={`mailto:${user.email}`}>
               <span className="profile-contact__icon">
                 <ProfileIcon name="email" />
@@ -114,8 +118,8 @@ export function ProfilePage({ user }: ProfilePageProps) {
                 <ProfileIcon name="location" />
               </span>
               <span>
-                <small>Localização</small>
-                <strong>{user.location}</strong>
+                <small>Fuso horário</small>
+                <strong>{user.timezone}</strong>
               </span>
             </div>
           </div>
@@ -127,28 +131,16 @@ export function ProfilePage({ user }: ProfilePageProps) {
           </div>
           <dl className="profile-details">
             <div>
-              <dt>Empresa</dt>
-              <dd>{user.company}</dd>
-            </div>
-            <div>
-              <dt>Função</dt>
-              <dd>{user.role}</dd>
-            </div>
-            <div>
-              <dt>Pronomes</dt>
-              <dd>{user.pronouns}</dd>
-            </div>
-            <div>
-              <dt>Aniversário</dt>
-              <dd>{user.birthDate}</dd>
+              <dt>Usuário</dt>
+              <dd>{user.username}</dd>
             </div>
             <div>
               <dt>Membro desde</dt>
               <dd>{user.memberSince}</dd>
             </div>
             <div>
-              <dt>Localização</dt>
-              <dd>{user.location}</dd>
+              <dt>Fuso horário</dt>
+              <dd>{user.timezone}</dd>
             </div>
           </dl>
         </section>

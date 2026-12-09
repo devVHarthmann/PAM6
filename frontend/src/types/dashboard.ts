@@ -1,25 +1,24 @@
 export interface User {
+  id: string;
+  username: string;
   firstName: string;
   fullName: string;
   email: string;
-  phone: string;
-  role: string;
-  company: string;
-  location: string;
-  pronouns: string;
-  birthDate: string;
+  phone: string | null;
+  emailVerified: boolean;
+  active: boolean;
+  timezone: string;
   memberSince: string;
-  bio: string;
-  interests: string[];
 }
 
 export interface Appointment {
   id: string;
   title: string;
   description: string;
-  daysFromNow: number;
+  date: string;
   time: string;
-  category: string;
+  endTime: string;
+  location: string;
 }
 
 export interface Expense {
@@ -28,8 +27,9 @@ export interface Expense {
   category: string;
   date: string;
   amount: number;
-  status: string;
 }
+
+export type Income = Expense;
 
 export interface SpendingCategory {
   category: string;

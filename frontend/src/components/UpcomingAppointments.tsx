@@ -8,9 +8,11 @@ interface UpcomingAppointmentsProps {
 export function UpcomingAppointments({
   appointments,
 }: UpcomingAppointmentsProps) {
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const nextAppointments = [...appointments]
-    .filter((appointment) => appointment.daysFromNow >= 0)
-    .sort((first, second) => first.daysFromNow - second.daysFromNow)
+    .filter((appointment) => appointment.date >= today)
+    .sort((first, second) => first.date.localeCompare(second.date))
     .slice(0, 3);
 
   return (

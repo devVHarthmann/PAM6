@@ -2,32 +2,19 @@ import { useState } from 'react';
 import type { Appointment } from '../types/dashboard';
 
 type AppointmentDraft = Omit<Appointment, 'id'>;
-type AppointmentFormValues = Omit<AppointmentDraft, 'daysFromNow'> & {
-  date: string;
-};
+type AppointmentFormValues = AppointmentDraft;
 
 interface AppointmentFormProps {
   appointment?: Appointment;
   onClose: () => void;
-  onSave: (appointment: AppointmentDraft) => void;
+  onSave: (appointment: AppointmentDraft) => Promise<void>;
 }
 
-const categories = ['Saúde', 'Trabalho', 'Pessoal', 'Outro'];
-
-function getDateFromOffset(daysFromNow: number): string {
+function getToday(): string {
   const date = new Date();
-  date.setDate(date.getDate() + daysFromNow);
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${date.getFullYear()}-${month}-${day}`;
-}
-
-function getDaysFromNow(dateValue: string): number {
-  const [year, month, day] = dateValue.split('-').map(Number);
-  const selectedDate = new Date(year, month - 1, day, 12);
-  const today = new Date();
-  today.setHours(12, 0, 0, 0);
-  return Math.round((selectedDate.getTime() - today.getTime()) / 86_400_000);
 }
 
 export function AppointmentForm({
@@ -35,23 +22,41 @@ export function AppointmentForm({
   onClose,
   onSave,
 }: AppointmentFormProps) {
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<AppointmentFormValues>(() => ({
     title: appointment?.title ?? '',
     description: appointment?.description ?? '',
-    date: getDateFromOffset(appointment?.daysFromNow ?? 0),
+    date: appointment?.date ?? getToday(),
     time: appointment?.time ?? '09:00',
-    category: appointment?.category ?? categories[0],
+    endTime: appointment?.endTime ?? '10:00',
+    location: appointment?.location ?? '',
   }));
 
-  function submitForm(event: React.FormEvent<HTMLFormElement>) {
+  async function submitForm(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    onSave({
-      title: form.title.trim(),
-      description: form.description.trim(),
-      daysFromNow: getDaysFromNow(form.date),
-      time: form.time,
-      category: form.category,
-    });
+    setError('');
+    if (form.endTime <= form.time) {
+      setError('O horário de término precisa ser posterior ao início.');
+      return;
+    }
+    setSaving(true);
+    try {
+      await onSave({
+        title: form.title.trim(),
+        description: form.description.trim(),
+        date: form.date,
+        time: form.time,
+        endTime: form.endTime,
+        location: form.location.trim(),
+      });
+    } catch (reason) {
+      setError(
+        reason instanceof Error ? reason.message : 'Não foi possível salvar.',
+      );
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -80,12 +85,18 @@ export function AppointmentForm({
             type="button"
             aria-label="Fechar formulário"
             onClick={onClose}
+            disabled={saving}
           >
             ×
           </button>
         </div>
 
         <form className="appointment-form" onSubmit={submitForm}>
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
           <label>
             Título
             <input
@@ -94,7 +105,10 @@ export function AppointmentForm({
               maxLength={80}
               value={form.title}
               onChange={(event) =>
-                setForm((current) => ({ ...current, title: event.target.value }))
+                setForm((current) => ({
+                  ...current,
+                  title: event.target.value,
+                }))
               }
               placeholder="Ex.: Consulta médica"
             />
@@ -123,7 +137,10 @@ export function AppointmentForm({
                 type="date"
                 value={form.date}
                 onChange={(event) =>
-                  setForm((current) => ({ ...current, date: event.target.value }))
+                  setForm((current) => ({
+                    ...current,
+                    date: event.target.value,
+                  }))
                 }
               />
             </label>
@@ -134,42 +151,55 @@ export function AppointmentForm({
                 type="time"
                 value={form.time}
                 onChange={(event) =>
-                  setForm((current) => ({ ...current, time: event.target.value }))
+                  setForm((current) => ({
+                    ...current,
+                    time: event.target.value,
+                  }))
+                }
+              />
+            </label>
+            <label>
+              Término
+              <input
+                required
+                type="time"
+                value={form.endTime}
+                min={form.time}
+                onChange={(event) =>
+                  setForm((current) => ({
+                    ...current,
+                    endTime: event.target.value,
+                  }))
                 }
               />
             </label>
           </div>
 
           <label>
-            Categoria
-            <select
-              value={form.category}
+            Localização
+            <input
+              maxLength={180}
+              value={form.location}
               onChange={(event) =>
                 setForm((current) => ({
                   ...current,
-                  category: event.target.value,
+                  location: event.target.value,
                 }))
               }
-            >
-              {categories.map((category) => (
-                <option key={category} value={category}>
-                  {category}
-                </option>
-              ))}
-              {appointment && !categories.includes(appointment.category) && (
-                <option value={appointment.category}>
-                  {appointment.category}
-                </option>
-              )}
-            </select>
+              placeholder="Ex.: Clínica ou endereço"
+            />
           </label>
 
           <div className="appointment-form__actions">
-            <button type="button" onClick={onClose}>
+            <button type="button" onClick={onClose} disabled={saving}>
               Cancelar
             </button>
-            <button className="appointment-form__submit" type="submit">
-              Salvar compromisso
+            <button
+              className="appointment-form__submit"
+              type="submit"
+              disabled={saving}
+            >
+              {saving ? 'Salvando...' : 'Salvar compromisso'}
             </button>
           </div>
         </form>

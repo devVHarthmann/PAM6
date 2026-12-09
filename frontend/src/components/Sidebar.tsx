@@ -12,7 +12,10 @@ const navigationItems: Array<{
 }> = [
   { id: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
   { id: 'expenses', label: 'Gastos', icon: 'expenses' },
+  { id: 'income', label: 'Receitas', icon: 'income' },
+  { id: 'bills', label: 'Contas e dívidas', icon: 'bills' },
   { id: 'agenda', label: 'Agenda', icon: 'agenda' },
+  { id: 'goals', label: 'Metas', icon: 'goals' },
   { id: 'settings', label: 'Meu perfil', icon: 'settings' },
   { id: 'charts', label: 'Gráficos', icon: 'charts' },
 ];
@@ -46,11 +49,38 @@ function NavigationIcon({ name }: { name: NavigationView }) {
     );
   }
 
+  if (name === 'income') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 19V5M6.5 10.5 12 5l5.5 5.5M4 20h16" />
+      </svg>
+    );
+  }
+
   if (name === 'settings') {
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="m9.7 3.8.5-1.3h3.6l.5 1.3 1.3.8 1.3-.2 1.8 3.1-.8 1.1v1.6l.8 1.1-1.8 3.1-1.3-.2-1.3.8-.5 1.3h-3.6l-.5-1.3-1.3-.8-1.3.2-1.8-3.1.8-1.1V8.6l-.8-1.1 1.8-3.1 1.3.2 1.3-.8Z" />
         <circle cx="12" cy="9.4" r="2.6" />
+      </svg>
+    );
+  }
+
+  if (name === 'bills') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="4" y="3.5" width="16" height="17" rx="2" />
+        <path d="M8 8h8M8 12h8M8 16h4" />
+      </svg>
+    );
+  }
+
+  if (name === 'goals') {
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5" />
+        <circle cx="12" cy="12" r="4.5" />
+        <circle cx="12" cy="12" r="1" />
       </svg>
     );
   }
@@ -75,10 +105,7 @@ export function Sidebar({ activeView }: SidebarProps) {
           </span>
           <span className="sidebar__brand-label">Bill Manager</span>
         </div>
-        <nav
-          className="sidebar__navigation"
-          aria-label="Navegação principal"
-        >
+        <nav className="sidebar__navigation" aria-label="Navegação principal">
           {navigationItems.map((item) => (
             <Link
               key={item.id}
