@@ -2,8 +2,14 @@ import { useMemo, useState } from 'react';
 import type { Expense, SpendingCategory } from '../types/dashboard';
 import { ExpenseCard } from './ExpenseCard';
 import { ExpensePieChart } from './ExpensePieChart';
+import {
+  SortControls,
+  type SortDirection,
+  type SortOption,
+} from './SortControls';
 
 type PeriodFilter = 'all' | 'month' | 'date';
+type ExpenseSortField = 'title' | 'category' | 'date' | 'amount';
 
 interface ExpensesDashboardProps {
   expenses: Expense[];
@@ -17,6 +23,13 @@ const currency = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
   currency: 'BRL',
 });
+
+const expenseSortOptions: readonly SortOption<ExpenseSortField>[] = [
+  { value: 'title', label: 'Descrição alfabética' },
+  { value: 'category', label: 'Categoria' },
+  { value: 'date', label: 'Data' },
+  { value: 'amount', label: 'Valor' },
+];
 
 function getCurrentMonth(): string {
   const now = new Date();
@@ -34,11 +47,13 @@ export function ExpensesDashboard({
   const [query, setQuery] = useState('');
   const [period, setPeriod] = useState<PeriodFilter>('all');
   const [selectedDate, setSelectedDate] = useState('');
+  const [sortField, setSortField] = useState<ExpenseSortField>('date');
+  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
 
   const filteredExpenses = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase('pt-BR');
 
-    return expenses
+    const filtered = expenses
       .filter((expense) => {
         const matchesQuery =
           !normalizedQuery ||
@@ -53,9 +68,26 @@ export function ExpensesDashboard({
               : true;
 
         return matchesQuery && matchesPeriod;
-      })
-      .sort((first, second) => second.date.localeCompare(first.date));
-  }, [expenses, period, query, selectedDate]);
+      });
+
+    return filtered.sort((first, second) => {
+      const comparison =
+        sortField === 'amount'
+          ? first.amount - second.amount
+          : first[sortField].localeCompare(second[sortField], 'pt-BR', {
+              sensitivity: 'base',
+              numeric: true,
+            });
+      return sortDirection === 'asc' ? comparison : -comparison;
+    });
+  }, [
+    expenses,
+    period,
+    query,
+    selectedDate,
+    sortDirection,
+    sortField,
+  ]);
 
   const filteredTotal = filteredExpenses.reduce(
     (total, expense) => total + expense.amount,
@@ -157,6 +189,13 @@ export function ExpensesDashboard({
                 />
               </label>
             )}
+            <SortControls
+              field={sortField}
+              direction={sortDirection}
+              options={expenseSortOptions}
+              onFieldChange={setSortField}
+              onDirectionChange={setSortDirection}
+            />
           </div>
 
           <div className="expenses-list__heading">

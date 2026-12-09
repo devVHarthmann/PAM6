@@ -2,9 +2,15 @@ import { useMemo, useState } from 'react';
 import type { Income } from '../types/dashboard';
 import { ExpenseCard } from './ExpenseCard';
 import { IncomeForm } from './IncomeForm';
+import {
+  SortControls,
+  type SortDirection,
+  type SortOption,
+} from './SortControls';
 
 type IncomeDraft = Omit<Income, 'id'>;
 type PeriodFilter = 'all' | 'month' | 'date';
+type IncomeSortField = 'title' | 'category' | 'date' | 'amount';
 type IncomeDialog =
   | { mode: 'create' }
   | { mode: 'edit'; income: Income }
@@ -21,6 +27,13 @@ const currency = new Intl.NumberFormat('pt-BR', {
   currency: 'BRL',
 });
 
+const incomeSortOptions: readonly SortOption<IncomeSortField>[] = [
+  { value: 'title', label: 'Descrição alfabética' },
+  { value: 'category', label: 'Categoria' },
+  { value: 'date', label: 'Data' },
+  { value: 'amount', label: 'Valor' },
+];
+
 function getCurrentMonth(): string {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -31,6 +44,8 @@ export function IncomePage({ incomes, onSave, onRemove }: IncomePageProps) {
   const [query, setQuery] = useState('');
   const [period, setPeriod] = useState<PeriodFilter>('all');
   const [selectedDate, setSelectedDate] = useState('');
+  const [sortField, setSortField] = useState<IncomeSortField>('date');
+  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
   const month = getCurrentMonth();
 
   const monthlyTotal = incomes
@@ -39,7 +54,7 @@ export function IncomePage({ incomes, onSave, onRemove }: IncomePageProps) {
 
   const filteredIncomes = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase('pt-BR');
-    return incomes
+    const filtered = incomes
       .filter((income) => {
         const matchesQuery =
           !normalizedQuery ||
@@ -53,9 +68,19 @@ export function IncomePage({ incomes, onSave, onRemove }: IncomePageProps) {
               ? selectedDate !== '' && income.date === selectedDate
               : true;
         return matchesQuery && matchesPeriod;
-      })
-      .sort((first, second) => second.date.localeCompare(first.date));
-  }, [incomes, month, period, query, selectedDate]);
+      });
+
+    return filtered.sort((first, second) => {
+      const comparison =
+        sortField === 'amount'
+          ? first.amount - second.amount
+          : first[sortField].localeCompare(second[sortField], 'pt-BR', {
+              sensitivity: 'base',
+              numeric: true,
+            });
+      return sortDirection === 'asc' ? comparison : -comparison;
+    });
+  }, [incomes, month, period, query, selectedDate, sortDirection, sortField]);
 
   const filteredTotal = filteredIncomes.reduce(
     (total, income) => total + income.amount,
@@ -161,6 +186,14 @@ export function IncomePage({ incomes, onSave, onRemove }: IncomePageProps) {
               />
             </label>
           )}
+
+          <SortControls
+            field={sortField}
+            direction={sortDirection}
+            options={incomeSortOptions}
+            onFieldChange={setSortField}
+            onDirectionChange={setSortDirection}
+          />
         </div>
 
         <div className="income-page__list-heading">

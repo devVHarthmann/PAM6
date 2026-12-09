@@ -3,8 +3,14 @@ import type { Appointment } from '../types/dashboard';
 import { AppointmentCard } from './AppointmentCard';
 import { AppointmentForm } from './AppointmentForm';
 import { RecordActions } from './RecordActions';
+import {
+  SortControls,
+  type SortDirection,
+  type SortOption,
+} from './SortControls';
 
 type AppointmentDraft = Omit<Appointment, 'id'>;
+type AppointmentSortField = 'title' | 'date' | 'location';
 type AppointmentDialog =
   { mode: 'create' } | { mode: 'edit'; appointment: Appointment } | null;
 
@@ -14,17 +20,36 @@ interface AppointmentsPageProps {
   onRemove: (id: string) => Promise<void>;
 }
 
+const appointmentSortOptions: readonly SortOption<AppointmentSortField>[] = [
+  { value: 'title', label: 'Título alfabético' },
+  { value: 'date', label: 'Data e horário' },
+  { value: 'location', label: 'Local' },
+];
+
 export function AppointmentsPage({
   appointments,
   onSave,
   onRemove,
 }: AppointmentsPageProps) {
   const [dialog, setDialog] = useState<AppointmentDialog>(null);
-  const sortedAppointments = [...appointments].sort((first, second) =>
-    `${first.date}T${first.time}`.localeCompare(
-      `${second.date}T${second.time}`,
-    ),
-  );
+  const [sortField, setSortField] = useState<AppointmentSortField>('date');
+  const [sortDirection, setSortDirection] =
+    useState<SortDirection>('asc');
+  const sortedAppointments = [...appointments].sort((first, second) => {
+    const firstValue =
+      sortField === 'date'
+        ? `${first.date}T${first.time}`
+        : first[sortField];
+    const secondValue =
+      sortField === 'date'
+        ? `${second.date}T${second.time}`
+        : second[sortField];
+    const comparison = firstValue.localeCompare(secondValue, 'pt-BR', {
+      sensitivity: 'base',
+      numeric: true,
+    });
+    return sortDirection === 'asc' ? comparison : -comparison;
+  });
 
   async function saveAppointment(appointment: AppointmentDraft) {
     await onSave(
@@ -61,6 +86,20 @@ export function AppointmentsPage({
             Adicionar compromisso
           </button>
         </header>
+
+        <div className="management-toolbar">
+          <SortControls
+            field={sortField}
+            direction={sortDirection}
+            options={appointmentSortOptions}
+            onFieldChange={setSortField}
+            onDirectionChange={setSortDirection}
+          />
+          <span>
+            {sortedAppointments.length}{' '}
+            {sortedAppointments.length === 1 ? 'compromisso' : 'compromissos'}
+          </span>
+        </div>
 
         {sortedAppointments.length > 0 ? (
           <div className="appointments-page__grid">

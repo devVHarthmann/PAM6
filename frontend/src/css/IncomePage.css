@@ -81,4 +81,13 @@
   .income-page__list-heading span {
     text-align: left;
   }
+
+  .income-page .sort-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .income-page .sort-controls label {
+    justify-content: space-between;
+  }
 }
