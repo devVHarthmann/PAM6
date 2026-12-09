@@ -29,17 +29,6 @@ Verifica se a API está em execução.
 
 Não há parâmetros de caminho, query ou corpo para esta operação.
 
-## Compromissos
-
-A estrutura do domínio está reservada em `backend/src/compromissos/`, mas as operações de compromissos ainda não têm contrato confirmado. Antes de documentar endpoints como disponíveis, definir e validar com a equipe:
-
-- operações necessárias (por exemplo, consulta, criação, edição e remoção);
-- campos obrigatórios e opcionais, tipos e formatos;
-- identificadores e regras de propriedade/acesso;
-- regras de validação, incluindo conflito de horário;
-- códigos e formatos de erro;
-- paginação, ordenação e filtros, se aplicáveis.
-
 Até essa definição, não há rotas de compromissos publicadas neste documento como contratos implementados.
 
 ## Manutenção
