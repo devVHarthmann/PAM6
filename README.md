@@ -10,21 +10,27 @@ Monorepo inicial do Bill Manager, com frontend em Next.js e backend em NestJS.
 
 ## Preparar o banco de dados
 
-Crie o banco PostgreSQL `pam6` (ou ajuste `DATABASE_URL` no ambiente). A
-migração inicial cria as tabelas e índices do sistema.
+O projeto está vinculado ao Neon. A raiz contém `neon.ts`, e a connection string
+fica em `.env.local`, que é ignorado pelo Git. Os comandos `npm run backend:*`
+usam `neon-env` para injetar a URL do branch Neon selecionado sem expor o segredo
+no código. Em um novo clone, autentique o Neon CLI e vincule o projeto com:
+
+```powershell
+neon init -y --agent vscode --org-id org-delicate-poetry-47047298 --project-id bold-cell-06616760
+```
 
 ## Executar o backend
 
 ```powershell
-cd backend
 npm install
-npm run migration:run
-npm run start:dev
+npm --prefix backend install
+npm run backend:migration:run
+npm run backend:dev
 ```
 
-Antes de executar, copie `backend/.env.example` para `backend/.env` e ajuste
-`DATABASE_URL` e `JWT_SECRET` (use um segredo aleatório com no mínimo 32
-caracteres).
+Configure `JWT_SECRET` em `backend/.env` com um segredo aleatório de no mínimo
+32 caracteres (copie `backend/.env.example` como ponto de partida); a URL do
+banco é injetada pelo Neon CLI.
 
 ## Executar o frontend
 

@@ -149,10 +149,12 @@ lançamentos têm restrições de domínio e índices.
 
 ## Banco e configuração
 
-Configure `DATABASE_URL` e `JWT_SECRET` no `backend/.env`. A aplicação não
-sincroniza o esquema automaticamente; aplique migrações com `npm run
-migration:run`. Para criar uma migração após alterar entidades, use
-`npm run migration:generate`.
+O projeto está vinculado ao Neon e armazena as variáveis locais em
+`.env.local` (ignorado pelo Git). Use `npm run backend:migration:run` e
+`npm run backend:dev` na raiz para o `neon-env` injetar a connection string do
+branch configurado. Configure `JWT_SECRET` em `backend/.env`; a aplicação não
+sincroniza o esquema automaticamente. Para criar migrações após alterar
+entidades, execute `npm run backend:migration:generate` na raiz.
 
 `googleId` e `emailVerificado` já fazem parte do modelo de usuário para permitir
 a futura integração com Google OAuth e verificação por e-mail. Os fluxos de
