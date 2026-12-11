@@ -3,7 +3,8 @@
     "backend:build": "neon-env run -- cmd.exe /d /s /c \"npm --prefix backend run build\"",
     "backend:dev": "neon-env run -- cmd.exe /d /s /c \"npm --prefix backend run start:dev\"",
     "backend:migration:generate": "neon-env run -- cmd.exe /d /s /c \"set TYPEORM_MIGRATION=true && npm --prefix backend run migration:generate\"",
-    "backend:migration:run": "neon-env run -- cmd.exe /d /s /c \"set TYPEORM_MIGRATION=true && npm --prefix backend run migration:run\""
+    "backend:migration:run": "neon-env run -- cmd.exe /d /s /c \"set TYPEORM_MIGRATION=true && npm --prefix backend run migration:run\"",
+    "infinityfree:build": "npm --prefix frontend run build && node scripts/package-infinityfree.mjs"
   },
   "dependencies": {
     "@neon/config": "^1.14.18",

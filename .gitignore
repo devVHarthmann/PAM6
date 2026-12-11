@@ -8,3 +8,5 @@ coverage/
 *.log
 .DS_Store
 .neon
+/infinityfree/api/config.php
+/frontend/out/

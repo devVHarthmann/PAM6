@@ -54,3 +54,25 @@ O dashboard, a agenda e os gastos usam dados fictícios de `frontend/src/data/da
 
 Consulte [docs/api.md](docs/api.md) para os endpoints, payloads e integrações
 planejadas.
+
+## Publicar no InfinityFree
+
+O InfinityFree oferece hospedagem PHP/MySQL, então a publicação usa o frontend
+Next.js exportado como arquivos estáticos e a API PHP/MySQL em
+`infinityfree/api`. O backend NestJS + PostgreSQL/Neon permanece disponível
+para desenvolvimento; a hospedagem PHP não executa Node.js nem conecta a API
+PHP ao banco Neon.
+
+1. Instale as dependências em `frontend` com `npm install`.
+2. Na raiz, execute `npm run infinityfree:build`.
+3. Crie um banco MySQL no painel InfinityFree e importe
+   `infinityfree/database/schema.sql` pelo phpMyAdmin.
+4. No pacote gerado em `dist/infinityfree/api`, copie
+   `config.example.php` para `config.php` e configure os dados do banco e uma
+   chave aleatória JWT com pelo menos 32 caracteres.
+5. Envie o conteúdo de `dist/infinityfree` para `htdocs` pelo FTP/File Manager.
+   Não publique o `config.php` no Git nem o compartilhe.
+
+O build não inclui credenciais nem migra automaticamente dados do PostgreSQL
+no Neon. As credenciais do MySQL só ficam no `config.php` local da hospedagem.
+Consulte [docs/infinityfree.md](docs/infinityfree.md) para detalhes e validação.

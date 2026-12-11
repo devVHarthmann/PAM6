@@ -161,3 +161,11 @@ alterar entidades, execute `npm run backend:migration:generate` na raiz.
 a futura integração com Google OAuth e verificação por e-mail. Os fluxos de
 OAuth, envio de e-mail e confirmação ainda não estão habilitados e exigirão
 credenciais/provedor de e-mail.
+
+## Hospedagem InfinityFree
+
+No InfinityFree, a API compatível fica em `infinityfree/api` e usa PDO/MySQL;
+ela mantém as rotas JSON descritas acima. O frontend precisa ser exportado
+estaticamente, pois o plano hospeda PHP/MySQL, não o servidor Node.js do NestJS
+ou do Next.js. Consulte [docs/infinityfree.md](infinityfree.md) para preparar o
+pacote, importar o schema MySQL e configurar o banco.
