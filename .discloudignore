@@ -1,0 +1,13 @@
+.git
+.vscode
+node_modules
+.next
+.env
+.env.local
+coverage
+out
+backend
+docs
+infinityfree
+scripts
+dist

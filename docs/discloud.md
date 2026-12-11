@@ -16,21 +16,26 @@ configurar CORS para chamadas diretas do navegador.
 A Discloud exige plano Platinum ou superior para hospedar sites e APIs, um
 subdomínio Discloud e a porta `8080`. O plano Gold não atende a este deploy.
 
-## Configuração da aplicação
+## Configuração do deploy pelo GitHub
 
-O projeto inclui `frontend/discloud.config` e `frontend/.discloudignore`.
-Antes do upload:
+O deploy pelo GitHub lê `discloud.config` e `.discloudignore` na raiz do
+repositório. Esses arquivos já estão preparados para compilar e executar o
+Next.js dentro de `frontend/`.
 
 1. Confirme se o `ID` em `discloud.config` corresponde exatamente ao
    subdomínio cadastrado no painel da Discloud, sem o sufixo do domínio.
 2. No painel da Discloud, configure `API_PROXY_TARGET` com a URL HTTPS pública
    do serviço NestJS na Render, por exemplo `https://pam6-api.onrender.com`.
-3. Envie o conteúdo da pasta `frontend` usando o painel, CLI ou extensão.
+3. Faça o deploy selecionando o repositório PAM6 e a branch de teste.
 
-A configuração compila o frontend com `npm ci --include=dev && npm run build`
-e inicia o servidor Next.js na porta `8080`. Não defina
+A configuração raiz instala dependências e executa o build dentro de
+`frontend/`; o servidor Next.js inicia na porta `8080`. Não defina
 `INFINITYFREE_BUILD=true` nem `NEXT_PUBLIC_API_MODE=php` neste ambiente; o
 frontend deve usar o modo padrão `nest`.
+
+Se optar por enviar manualmente somente a pasta `frontend`, use os arquivos
+`frontend/discloud.config` e `frontend/.discloudignore` em vez da configuração
+da raiz.
 
 ## API Render e banco Neon
 
