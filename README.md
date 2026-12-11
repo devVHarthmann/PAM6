@@ -155,27 +155,26 @@ A interface será iniciada em `http://localhost:5173`.
 Consulte [docs/api.md](docs/api.md) para os endpoints, payloads e integrações
 planejadas.
 
-## Publicar no InfinityFree
+## Publicar na InfinityFree, Render e Neon
 
-O InfinityFree oferece hospedagem PHP/MySQL, então a publicação usa o frontend
-Next.js exportado como arquivos estáticos e a API PHP/MySQL em
-`infinityfree/api`. O backend NestJS + PostgreSQL/Neon permanece disponível
-para desenvolvimento; a hospedagem PHP não executa Node.js nem conecta a API
-PHP ao banco Neon.
+O deploy recomendado exporta o frontend como arquivos estáticos para a
+InfinityFree, executa a API NestJS na Render e usa o PostgreSQL do Neon. Um
+proxy PHP same-origin na InfinityFree encaminha as chamadas para Render e
+mantém a sessão em cookie `HttpOnly`; não é necessário criar MySQL na
+InfinityFree.
 
-1. Instale as dependências em `frontend` com `npm install`.
-2. Na raiz, execute `npm run infinityfree:build`.
-3. Crie um banco MySQL no painel InfinityFree e importe
-   `infinityfree/database/schema.sql` pelo phpMyAdmin.
-4. No pacote gerado em `dist/infinityfree/api`, copie
-   `config.example.php` para `config.php` e configure os dados do banco e uma
-   chave aleatória JWT com pelo menos 32 caracteres.
-5. Envie o conteúdo de `dist/infinityfree` para `htdocs` pelo FTP/File Manager.
-   Não publique o `config.php` no Git nem o compartilhe.
+1. Configure o Blueprint `render.yaml` na Render e use a connection string
+   pooled do Neon como `DATABASE_URL`. O segredo JWT é gerado pelo Blueprint.
+2. Aplique as migrações usando a URL direta do Neon com
+   `npm run backend:migration:run`.
+3. Rode `npm run infinityfree:build` na raiz do projeto.
+4. No pacote, copie `api/config.example.php` para `api/config.php` e coloque a
+   URL HTTPS pública da API Render.
+5. Envie o conteúdo de `dist/infinityfree` para `htdocs` e mantenha HTTPS ativo.
 
-O build não inclui credenciais nem migra automaticamente dados do PostgreSQL
-no Neon. As credenciais do MySQL só ficam no `config.php` local da hospedagem.
-Consulte [docs/infinityfree.md](docs/infinityfree.md) para detalhes e validação.
+Consulte [docs/infinityfree.md](docs/infinityfree.md) para os passos e
+configurações detalhados. Não publique `DATABASE_URL`, `JWT_SECRET` nem
+`config.php` no Git.
 
 Os endpoints protegidos exigem o cabeçalho:
 
@@ -196,7 +195,8 @@ npm run test:e2e
 ## Limitações atuais
 
 - Login com Google e confirmação por e-mail ainda não estão implementados.
-- InfinityFree usa um banco MySQL separado; os dados do Neon não são migrados automaticamente.
+- O deploy requer configurar manualmente a URL da API Render no proxy PHP e
+  executar as migrações do Neon antes do primeiro uso.
 
 ## Documentação
 

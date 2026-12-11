@@ -10,4 +10,5 @@ coverage/
 .DS_Store
 .neon
 /infinityfree/api/config.php
+/infinityfree/api-render/config.php
 /frontend/out/

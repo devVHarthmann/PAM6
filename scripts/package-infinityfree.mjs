@@ -55,7 +55,7 @@ try {
     join(root, 'infinityfree', '.htaccess'),
     join(packageDirectory, '.htaccess'),
   );
-  const apiSource = join(root, 'infinityfree', 'api');
+  const apiSource = join(root, 'infinityfree', 'api-render');
   const apiTarget = join(packageDirectory, 'api');
   await mkdir(apiTarget, { recursive: true });
   for (const file of ['.htaccess', 'config.example.php', 'index.php']) {

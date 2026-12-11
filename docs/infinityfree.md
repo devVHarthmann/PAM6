@@ -1,23 +1,24 @@
 # Publicação no InfinityFree
 
-## Compatibilidade e arquitetura
+## Arquitetura
 
-O plano gratuito do InfinityFree fornece hospedagem PHP e MySQL. Ele não executa
-os servidores Next.js ou NestJS. Para esse destino:
+O deploy usa três serviços:
 
-- o frontend Next.js é exportado como arquivos estáticos;
-- `infinityfree/api` fornece endpoints REST em PHP com PDO;
-- o schema da hospedagem é MySQL e está em `infinityfree/database/schema.sql`;
-- o projeto NestJS/PostgreSQL/Neon permanece no repositório, mas não é executado
-  pela hospedagem PHP.
+- InfinityFree publica a exportação estática do frontend Next.js e executa um
+  pequeno proxy PHP no mesmo domínio;
+- Render executa a API REST NestJS;
+- Neon fornece o PostgreSQL usado pelo TypeORM.
 
-O banco MySQL da hospedagem é independente do projeto PostgreSQL do Neon. Este
-fluxo não transfere dados entre eles.
+O PHP encaminha as solicitações do navegador para a API Render e mantém o JWT
+em um cookie `HttpOnly`, `Secure` e `SameSite=Lax`. O token não é devolvido ao
+JavaScript. A hospedagem InfinityFree não precisa de um banco MySQL para este
+fluxo. A implementação PHP/MySQL anterior permanece em `infinityfree/api`, mas
+não é incluída no pacote padrão.
 
 ## Gerar o pacote
 
-Pré-requisitos locais: Node.js/npm, dependências do frontend instaladas e uma
-conta InfinityFree com um banco MySQL criado.
+Pré-requisitos locais: Node.js/npm, dependências do frontend instaladas e
+contas configuradas na InfinityFree, Render e Neon.
 
 ```powershell
 cd frontend
@@ -26,47 +27,64 @@ cd ..
 npm run infinityfree:build
 ```
 
-O pacote pronto será criado em `dist/infinityfree`. O script inclui os arquivos
-exportados do frontend, as regras Apache e a API PHP. Não inclui `config.php`,
-credenciais nem a cópia do schema; o arquivo SQL deve ser importado pelo
-phpMyAdmin do painel da hospedagem.
+O pacote pronto será criado em `dist/infinityfree`. Ele inclui os arquivos
+estáticos, as regras Apache e o proxy PHP em `api`. Não inclui `config.php` nem
+credenciais.
 
 O build usa uma cópia temporária do frontend sem as rotas de servidor Next.js,
-define a API PHP como destino e remove a cópia temporária ao terminar. O modo
-Next.js tradicional e suas rotas para o backend NestJS permanecem disponíveis
-para desenvolvimento e hospedagens que executem Node.js.
+configura a API PHP local como proxy e remove a cópia temporária ao terminar.
+O modo Next.js tradicional e suas rotas BFF permanecem disponíveis para
+desenvolvimento e hospedagens que executem Node.js.
 
-## Configurar MySQL e segredos
+## Publicar a API NestJS na Render
 
-1. Crie o banco e o usuário MySQL pelo painel InfinityFree.
-2. Abra o phpMyAdmin correspondente e importe
-   `infinityfree/database/schema.sql`.
-3. No pacote, faça uma cópia de `api/config.example.php` chamada `api/config.php`.
-4. Preencha `host`, `name`, `user` e `password` com os valores que o painel
-   InfinityFree mostra. Gere também uma chave JWT aleatória com pelo menos 32
-   caracteres.
-5. Envie o conteúdo do pacote para `htdocs` com FTP ou File Manager. Não envie
-   `config.example.php` como arquivo de configuração ativo; o PHP lê apenas
-   `config.php`.
+O arquivo `render.yaml` define a API como serviço Node.js com raiz em `backend`,
+build `npm ci --include=dev && npm run build`, inicialização
+`npm run start:prod` e health check em `/health`.
 
-O servidor Apache bloqueia acesso HTTP aos dois arquivos de configuração. O
-`.gitignore` também exclui `infinityfree/api/config.php`; não coloque senhas no
-repositório, em issues ou no chat.
+1. No painel Render, crie um Blueprint a partir do repositório e selecione
+   `render.yaml`.
+2. No serviço, configure `DATABASE_URL` com a connection string pooled do
+   Neon (o hostname contém `-pooler`). O Blueprint gera `JWT_SECRET`; mantenha
+   os dois valores como variáveis secretas do serviço.
+3. Antes do primeiro uso, aplique as migrações ao Neon com a connection string
+   direta (`DATABASE_URL_UNPOOLED`), usando `npm run backend:migration:run`.
+   Não use a URL pooled para executar migrações.
+4. Após o deploy, copie a URL HTTPS pública do serviço Render.
 
-## Rotas e diferenças
+## Configurar e publicar o frontend InfinityFree
 
-A URL-base da API é `/api`; por exemplo, `GET /api/health`. O frontend exportado
-usa as rotas PHP para autenticação, perfil, compromissos, lançamentos, contas,
-pagamentos, metas e dashboard. A autenticação mantém o JWT em um cookie
-`HttpOnly` com `SameSite=Lax`, enviado automaticamente pelo navegador. O login e
-o cadastro retornam somente o perfil público; o JWT não é exposto ao JavaScript.
-As listagens paginadas são carregadas em páginas de até 100 registros. A rota de
-saúde testa a conexão MySQL configurada.
+1. No pacote, copie `api/config.example.php` para `api/config.php` e substitua
+   `https://your-render-service.onrender.com` pela URL HTTPS real da API.
+2. Envie o conteúdo de `dist/infinityfree` para `htdocs` pelo FTP ou File
+   Manager. Publique o site com HTTPS ativo; o cookie de sessão exige conexão
+   segura.
+3. Não envie `config.example.php` como configuração ativa. O Apache bloqueia o
+   acesso HTTP aos arquivos `config.php` e `config.example.php`.
 
-As cobranças recorrentes são materializadas de forma idempotente quando uma
-lista de contas ou o dashboard é consultado. Isso evita depender de um processo
-Node ou de um cron externo na hospedagem compartilhada.
+O proxy encaminha `GET /api/health` para `/health` na Render e encaminha as
+rotas de autenticação e recursos para a API NestJS. As listagens paginadas,
+contas, pagamentos, metas e dashboard continuam sob responsabilidade do NestJS
+e usam o PostgreSQL do Neon. A API NestJS aceita somente JWT Bearer; o proxy
+converte o cookie `HttpOnly` em cabeçalho Bearer servidor a servidor.
+
+O tráfego do navegador permanece no domínio InfinityFree; portanto, não é
+necessário habilitar CORS para o fluxo normal. Se a interface passar a chamar a
+API Render diretamente, configure `FRONTEND_ORIGIN` na Render com a origem
+exata do site e reveja a estratégia de autenticação antes de expor o JWT ao
+navegador.
+
+## Limitações e segurança
+
+- Não há migração automática de dados entre MySQL e Neon. O pacote padrão não
+  usa o MySQL da InfinityFree.
+- Não inclua `DATABASE_URL`, `JWT_SECRET` ou o cookie de sessão no Git.
+- A URL de upstream deve usar HTTPS e permanecer fixa no `config.php`; o proxy
+  não aceita hosts fornecidos na solicitação do usuário.
+- O health check público da API confirma que o NestJS está respondendo; a
+  conexão com o Neon é validada pelo próprio TypeORM ao atender operações.
 
 O pacote exportado conecta as telas de login/cadastro, agenda, receitas e
-despesas, contas e dívidas, metas, gráficos e perfil à API PHP. Login com Google
-e verificação por e-mail continuam fora do escopo e não estão implementados.
+despesas, contas e dívidas, metas, gráficos e perfil à API NestJS por meio do
+proxy PHP. Login com Google e verificação por e-mail continuam fora do escopo
+e não estão implementados.
