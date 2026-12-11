@@ -21,8 +21,8 @@ subdomínio Discloud e a porta `8080`. O plano Gold não atende a este deploy.
 O projeto inclui `frontend/discloud.config` e `frontend/.discloudignore`.
 Antes do upload:
 
-1. Substitua `replace-with-your-subdomain` no `discloud.config` pelo subdomínio
-   cadastrado no painel da Discloud, sem o sufixo do domínio.
+1. Confirme se o `ID` em `discloud.config` corresponde exatamente ao
+   subdomínio cadastrado no painel da Discloud, sem o sufixo do domínio.
 2. No painel da Discloud, configure `API_PROXY_TARGET` com a URL HTTPS pública
    do serviço NestJS na Render, por exemplo `https://pam6-api.onrender.com`.
 3. Envie o conteúdo da pasta `frontend` usando o painel, CLI ou extensão.
