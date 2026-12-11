@@ -4,10 +4,14 @@ export const SESSION_COOKIE = 'bill_manager_session';
 const SESSION_MAX_AGE_SECONDS = 86400;
 
 function getApiTarget(): string {
-  return (process.env.API_PROXY_TARGET ?? 'http://localhost:3000').replace(
-    /\/$/,
-    '',
-  );
+  const target = process.env.API_PROXY_TARGET;
+  if (!target) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('API_PROXY_TARGET deve ser configurada em produção.');
+    }
+    return 'http://localhost:3000';
+  }
+  return target.replace(/\/$/, '');
 }
 
 export function rejectCrossOrigin(request: NextRequest): NextResponse | null {

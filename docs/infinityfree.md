@@ -1,8 +1,9 @@
-# Publicação no InfinityFree
+# Alternativa: publicação do frontend na InfinityFree
 
 ## Arquitetura
 
-O deploy usa três serviços:
+Esta é uma alternativa ao deploy principal documentado em
+[docs/discloud.md](discloud.md). Ela usa três serviços:
 
 - InfinityFree publica a exportação estática do frontend Next.js e executa um
   pequeno proxy PHP no mesmo domínio;

@@ -155,26 +155,28 @@ A interface será iniciada em `http://localhost:5173`.
 Consulte [docs/api.md](docs/api.md) para os endpoints, payloads e integrações
 planejadas.
 
-## Publicar na InfinityFree, Render e Neon
+## Publicar na Discloud, Render e Neon
 
-O deploy recomendado exporta o frontend como arquivos estáticos para a
-InfinityFree, executa a API NestJS na Render e usa o PostgreSQL do Neon. Um
-proxy PHP same-origin na InfinityFree encaminha as chamadas para Render e
-mantém a sessão em cookie `HttpOnly`; não é necessário criar MySQL na
-InfinityFree.
+O deploy recomendado executa o frontend Next.js como site na Discloud, a API
+NestJS na Render e usa o PostgreSQL do Neon. O frontend mantém as rotas BFF que
+encaminham chamadas para a Render e guardam a sessão em cookie `HttpOnly`.
 
-1. Configure o Blueprint `render.yaml` na Render e use a connection string
-   pooled do Neon como `DATABASE_URL`. O segredo JWT é gerado pelo Blueprint.
-2. Aplique as migrações usando a URL direta do Neon com
+1. Configure o Blueprint `render.yaml` na Render com `DATABASE_URL` pooled do
+   Neon; o Blueprint gera `JWT_SECRET`.
+2. Aplique as migrações do Neon usando a URL direta com
    `npm run backend:migration:run`.
-3. Rode `npm run infinityfree:build` na raiz do projeto.
-4. No pacote, copie `api/config.example.php` para `api/config.php` e coloque a
-   URL HTTPS pública da API Render.
-5. Envie o conteúdo de `dist/infinityfree` para `htdocs` e mantenha HTTPS ativo.
+3. Configure `API_PROXY_TARGET` no painel da Discloud com a URL HTTPS da API
+   Render.
+4. Substitua o valor de `ID` em `frontend/discloud.config` pelo subdomínio
+   Discloud e envie a pasta `frontend`.
 
-Consulte [docs/infinityfree.md](docs/infinityfree.md) para os passos e
-configurações detalhados. Não publique `DATABASE_URL`, `JWT_SECRET` nem
-`config.php` no Git.
+Este deploy do site exige plano Platinum ou superior na Discloud; Gold não
+hospeda aplicações `TYPE=site`. Consulte [docs/discloud.md](docs/discloud.md)
+para as instruções. A alternativa com frontend estático na InfinityFree
+continua descrita em [docs/infinityfree.md](docs/infinityfree.md).
+
+Não publique `DATABASE_URL`, `JWT_SECRET` nem credenciais em arquivos
+versionados.
 
 Os endpoints protegidos exigem o cabeçalho:
 
@@ -195,7 +197,7 @@ npm run test:e2e
 ## Limitações atuais
 
 - Login com Google e confirmação por e-mail ainda não estão implementados.
-- O deploy requer configurar manualmente a URL da API Render no proxy PHP e
+- O deploy requer configurar manualmente `API_PROXY_TARGET` na Discloud e
   executar as migrações do Neon antes do primeiro uso.
 
 ## Documentação

@@ -178,12 +178,12 @@ a futura integração com Google OAuth e verificação por e-mail. Os fluxos de
 OAuth, envio de e-mail e confirmação ainda não estão habilitados e exigirão
 credenciais/provedor de e-mail.
 
-## Hospedagem InfinityFree, Render e Neon
+## Hospedagem Discloud, Render e Neon
 
-Na publicação estática, a InfinityFree serve o frontend e um proxy PHP
-same-origin; a API NestJS executa na Render e o TypeORM acessa o PostgreSQL no
-Neon. O proxy mantém o JWT em cookie `HttpOnly` e encaminha as chamadas
-protegidas ao NestJS com `Authorization: Bearer`. Assim, o token e a URL do
-banco não ficam expostos ao JavaScript. Consulte
-[docs/infinityfree.md](infinityfree.md) para configurar o Blueprint Render, as
-variáveis do Neon e o pacote de upload da InfinityFree.
+O frontend Next.js pode ser hospedado como site na Discloud, com as rotas BFF
+encaminhando as chamadas à API NestJS na Render. O TypeORM acessa o PostgreSQL
+no Neon. A sessão fica em cookie `HttpOnly`; as rotas BFF encaminham o JWT ao
+NestJS via `Authorization: Bearer` sem expô-lo ao JavaScript. A hospedagem de
+sites na Discloud requer plano Platinum ou superior. Consulte
+[docs/discloud.md](discloud.md) e [docs/infinityfree.md](infinityfree.md) para
+as configurações de hospedagem.
