@@ -2,6 +2,9 @@ export const navigationViews = [
   'dashboard',
   'agenda',
   'expenses',
+  'income',
+  'bills',
+  'goals',
   'settings',
   'charts',
 ] as const;

@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { environmentFilePaths } from './config/env-paths.js';
 import { AppController } from './app.controller.js';
 import { CompromissosModule } from './compromissos/compromissos.module.js';
 import { UsuariosModule } from './usuarios/usuarios.module.js';
@@ -22,7 +23,10 @@ const migrationGlob = join(
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: environmentFilePaths,
+    }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({

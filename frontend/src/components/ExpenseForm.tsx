@@ -6,7 +6,7 @@ type ExpenseDraft = Omit<Expense, 'id'>;
 interface ExpenseFormProps {
   expense?: Expense;
   onClose: () => void;
-  onSave: (expense: ExpenseDraft) => void;
+  onSave: (expense: ExpenseDraft) => Promise<void>;
 }
 
 const categories = [
@@ -26,6 +26,8 @@ function getToday(): string {
 }
 
 export function ExpenseForm({ expense, onClose, onSave }: ExpenseFormProps) {
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<ExpenseDraft>(() =>
     expense
       ? {
@@ -33,20 +35,28 @@ export function ExpenseForm({ expense, onClose, onSave }: ExpenseFormProps) {
           category: expense.category,
           date: expense.date,
           amount: expense.amount,
-          status: expense.status,
         }
       : {
           title: '',
           category: categories[0],
           date: getToday(),
           amount: 0,
-          status: 'Pago',
         },
   );
 
-  function submitForm(event: React.FormEvent<HTMLFormElement>) {
+  async function submitForm(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    onSave(form);
+    setError('');
+    setSaving(true);
+    try {
+      await onSave(form);
+    } catch (reason) {
+      setError(
+        reason instanceof Error ? reason.message : 'Não foi possível salvar.',
+      );
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -75,12 +85,18 @@ export function ExpenseForm({ expense, onClose, onSave }: ExpenseFormProps) {
             type="button"
             aria-label="Fechar formulário"
             onClick={onClose}
+            disabled={saving}
           >
             ×
           </button>
         </div>
 
         <form className="expense-form" onSubmit={submitForm}>
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
           <label>
             Descrição
             <input
@@ -89,7 +105,10 @@ export function ExpenseForm({ expense, onClose, onSave }: ExpenseFormProps) {
               maxLength={80}
               value={form.title}
               onChange={(event) =>
-                setForm((current) => ({ ...current, title: event.target.value }))
+                setForm((current) => ({
+                  ...current,
+                  title: event.target.value,
+                }))
               }
               placeholder="Ex.: Conta de internet"
             />
@@ -124,53 +143,43 @@ export function ExpenseForm({ expense, onClose, onSave }: ExpenseFormProps) {
                 type="date"
                 value={form.date}
                 onChange={(event) =>
-                  setForm((current) => ({ ...current, date: event.target.value }))
+                  setForm((current) => ({
+                    ...current,
+                    date: event.target.value,
+                  }))
                 }
               />
             </label>
           </div>
 
-          <div className="expense-form__row">
-            <label>
-              Valor
-              <input
-                required
-                type="number"
-                min="0.01"
-                step="0.01"
-                value={form.amount || ''}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    amount: Number(event.target.value),
-                  }))
-                }
-                placeholder="0,00"
-              />
-            </label>
-            <label>
-              Situação
-              <select
-                value={form.status}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    status: event.target.value,
-                  }))
-                }
-              >
-                <option>Pago</option>
-                <option>Pendente</option>
-              </select>
-            </label>
-          </div>
+          <label>
+            Valor
+            <input
+              required
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={form.amount || ''}
+              onChange={(event) =>
+                setForm((current) => ({
+                  ...current,
+                  amount: Number(event.target.value),
+                }))
+              }
+              placeholder="0,00"
+            />
+          </label>
 
           <div className="expense-form__actions">
-            <button type="button" onClick={onClose}>
+            <button type="button" onClick={onClose} disabled={saving}>
               Cancelar
             </button>
-            <button className="expense-form__submit" type="submit">
-              Salvar gasto
+            <button
+              className="expense-form__submit"
+              type="submit"
+              disabled={saving}
+            >
+              {saving ? 'Salvando...' : 'Salvar gasto'}
             </button>
           </div>
         </form>

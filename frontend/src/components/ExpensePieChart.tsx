@@ -9,21 +9,25 @@ const currency = new Intl.NumberFormat('pt-BR', {
   currency: 'BRL',
 });
 
-export function ExpensePieChart({
-  spendingByCategory,
-}: ExpensePieChartProps) {
+export function ExpensePieChart({ spendingByCategory }: ExpensePieChartProps) {
   const total = spendingByCategory.reduce(
     (sum, category) => sum + category.amount,
     0,
   );
+  const monthLabel = new Intl.DateTimeFormat('pt-BR', {
+    month: 'long',
+  }).format(new Date());
   let accumulatedPercent = 0;
-  const gradient = spendingByCategory
-    .map((category) => {
-      const start = accumulatedPercent;
-      accumulatedPercent += (category.amount / total) * 100;
-      return `${category.color} ${start}% ${accumulatedPercent}%`;
-    })
-    .join(', ');
+  const gradient =
+    total > 0
+      ? spendingByCategory
+          .map((category) => {
+            const start = accumulatedPercent;
+            accumulatedPercent += (category.amount / total) * 100;
+            return `${category.color} ${start}% ${accumulatedPercent}%`;
+          })
+          .join(', ')
+      : '#e8eeeb 0% 100%';
 
   return (
     <section className="pie-panel" aria-labelledby="pie-title">
@@ -32,7 +36,10 @@ export function ExpensePieChart({
           <h3 id="pie-title">Gastos por categoria</h3>
           <p>Distribuição deste mês</p>
         </div>
-        <span className="pie-panel__period">Novembro</span>
+        <span className="pie-panel__period">
+          {monthLabel.charAt(0).toLocaleUpperCase('pt-BR') +
+            monthLabel.slice(1)}
+        </span>
       </div>
 
       <div className="pie-panel__chart-row">
