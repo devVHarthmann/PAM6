@@ -184,4 +184,6 @@ No InfinityFree, a API compatível fica em `infinityfree/api` e usa PDO/MySQL;
 ela mantém as rotas JSON descritas acima. O frontend precisa ser exportado
 estaticamente, pois o plano hospeda PHP/MySQL, não o servidor Node.js do NestJS
 ou do Next.js. Consulte [docs/infinityfree.md](infinityfree.md) para preparar o
-pacote, importar o schema MySQL e configurar o banco.
+pacote, importar o schema MySQL e configurar o banco. Nessa versão, a API PHP
+mantém a sessão em cookie JWT `HttpOnly` e as chamadas do frontend usam esse
+cookie automaticamente; o JWT não é incluído na resposta do login/cadastro.

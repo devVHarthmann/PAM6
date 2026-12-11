@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import {
   ApiError,
   apiFetch,
+  apiList,
   dashboardApi,
   type AuthUser,
 } from './api/api';
@@ -174,8 +175,8 @@ function App({ activeView }: AppProps) {
           dashboardSummary,
         ] = await Promise.all([
           apiFetch<AuthUser>('/api/auth/session'),
-          apiFetch<ApiAppointment[]>('/api/backend/compromissos'),
-          apiFetch<ApiExpense[]>('/api/backend/lancamentos'),
+          apiList<ApiAppointment>('/api/backend/compromissos'),
+          apiList<ApiExpense>('/api/backend/lancamentos'),
           apiFetch<DashboardSummary>('/api/backend/dashboard/resumo'),
         ]);
         if (!active) return;

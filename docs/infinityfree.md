@@ -31,6 +31,11 @@ exportados do frontend, as regras Apache e a API PHP. Não inclui `config.php`,
 credenciais nem a cópia do schema; o arquivo SQL deve ser importado pelo
 phpMyAdmin do painel da hospedagem.
 
+O build usa uma cópia temporária do frontend sem as rotas de servidor Next.js,
+define a API PHP como destino e remove a cópia temporária ao terminar. O modo
+Next.js tradicional e suas rotas para o backend NestJS permanecem disponíveis
+para desenvolvimento e hospedagens que executem Node.js.
+
 ## Configurar MySQL e segredos
 
 1. Crie o banco e o usuário MySQL pelo painel InfinityFree.
@@ -50,15 +55,18 @@ repositório, em issues ou no chat.
 
 ## Rotas e diferenças
 
-A URL-base da API é `/api`; por exemplo, `GET /api/health`. Autenticação usa
-Bearer JWT e as rotas de dados correspondem às de `docs/api.md`, incluindo
-paginação, filtros, pagamentos parciais e recorrência. A rota de saúde testa a
-conexão MySQL configurada.
+A URL-base da API é `/api`; por exemplo, `GET /api/health`. O frontend exportado
+usa as rotas PHP para autenticação, perfil, compromissos, lançamentos, contas,
+pagamentos, metas e dashboard. A autenticação mantém o JWT em um cookie
+`HttpOnly` com `SameSite=Lax`, enviado automaticamente pelo navegador. O login e
+o cadastro retornam somente o perfil público; o JWT não é exposto ao JavaScript.
+As listagens paginadas são carregadas em páginas de até 100 registros. A rota de
+saúde testa a conexão MySQL configurada.
 
 As cobranças recorrentes são materializadas de forma idempotente quando uma
 lista de contas ou o dashboard é consultado. Isso evita depender de um processo
 Node ou de um cron externo na hospedagem compartilhada.
 
-O frontend atual ainda usa dados de demonstração e estado local; exportá-lo não
-o conecta automaticamente à API. A integração da interface com login e CRUD
-persistente é uma etapa separada.
+O pacote exportado conecta as telas de login/cadastro, agenda, receitas e
+despesas, contas e dívidas, metas, gráficos e perfil à API PHP. Login com Google
+e verificação por e-mail continuam fora do escopo e não estão implementados.

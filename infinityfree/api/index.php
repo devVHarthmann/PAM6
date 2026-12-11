@@ -190,10 +190,14 @@ function api_sign_token(array $claims): string
 function api_user(): array
 {
     $header = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
-    if (!preg_match('/^Bearer\s+(.+)$/i', $header, $matches)) {
+    if (preg_match('/^Bearer\s+(.+)$/i', $header, $matches)) {
+        $token = $matches[1];
+    } elseif (isset($_COOKIE['pam6_session']) && is_string($_COOKIE['pam6_session'])) {
+        $token = $_COOKIE['pam6_session'];
+    } else {
         api_fail(401, 'Token de autenticação obrigatório.');
     }
-    $parts = explode('.', $matches[1]);
+    $parts = explode('.', $token);
     if (count($parts) !== 3) {
         api_fail(401, 'Token de autenticação inválido.');
     }
@@ -206,7 +210,9 @@ function api_user(): array
     if (!is_array($payload) || !isset($payload['sub'], $payload['exp']) || $payload['exp'] < time()) {
         api_fail(401, 'Token expirado ou inválido.');
     }
-    $statement = api_db()->prepare('SELECT id, username, nome, email, telefone, emailVerificado, ativo FROM usuarios WHERE id = ?');
+    $statement = api_db()->prepare(
+        'SELECT id, username, nome, email, telefone, emailVerificado, ativo, timezone, criadoEm FROM usuarios WHERE id = ?',
+    );
     $statement->execute([$payload['sub']]);
     $user = $statement->fetch();
     if (!$user || !(bool) $user['ativo']) {
@@ -224,6 +230,9 @@ function api_public_user(array $user): array
         'email' => $user['email'],
         'telefone' => $user['telefone'],
         'emailVerificado' => (bool) $user['emailVerificado'],
+        'ativo' => (bool) $user['ativo'],
+        'timezone' => $user['timezone'],
+        'criadoEm' => $user['criadoEm'],
     ];
 }
 
@@ -494,6 +503,9 @@ function api_register(array $body): array
             'email' => $email,
             'telefone' => $phone,
             'emailVerificado' => 0,
+            'ativo' => 1,
+            'timezone' => 'America/Sao_Paulo',
+            'criadoEm' => gmdate('Y-m-d H:i:s'),
         ];
         try {
             $insert = api_db()->prepare(
@@ -537,15 +549,32 @@ function api_register(array $body): array
     function api_auth_response(array $user): array
     {
         $now = time();
-        return [
-            'accessToken' => api_sign_token([
-                'sub' => $user['id'],
-                'email' => $user['email'],
-                'iat' => $now,
-                'exp' => $now + 86400,
-            ]),
-            'usuario' => api_public_user($user),
-        ];
+        $token = api_sign_token([
+            'sub' => $user['id'],
+            'email' => $user['email'],
+            'iat' => $now,
+            'exp' => $now + 86400,
+        ]);
+        setcookie('pam6_session', $token, [
+            'expires' => $now + 86400,
+            'path' => '/api',
+            'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+        return api_public_user($user);
+    }
+
+    function api_logout(): array
+    {
+        setcookie('pam6_session', '', [
+            'expires' => time() - 3600,
+            'path' => '/api',
+            'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+        return ['status' => 'ok'];
     }
 
     function api_list_accounts(string $userId, ?string $fixedType): array
@@ -1040,6 +1069,9 @@ function api_register(array $body): array
         }
         if ($path === 'auth/login' && $method === 'POST') {
             return api_login($body);
+        }
+        if ($path === 'auth/logout' && $method === 'POST') {
+            return api_logout();
         }
 
         $user = api_user();

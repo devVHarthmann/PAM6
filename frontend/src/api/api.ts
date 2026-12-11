@@ -1,4 +1,8 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? '/api';
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? '/api').replace(
+  /\/$/,
+  '',
+);
+const API_MODE = process.env.NEXT_PUBLIC_API_MODE ?? 'nest';
 
 export interface HealthResponse {
   status: string;
@@ -14,11 +18,31 @@ export class ApiError extends Error {
   }
 }
 
+function resolveApiPath(path: string): string {
+  if (API_MODE !== 'php') {
+    return path;
+  }
+
+  const url = new URL(path, 'https://api.local');
+  let route = url.pathname;
+  if (route.startsWith('/api/backend/')) {
+    route = route.slice('/api/backend'.length);
+  } else if (route === '/api/auth/session') {
+    route = '/usuarios/me';
+  } else if (route === '/api/auth/register') {
+    route = '/auth/registrar';
+  } else if (route.startsWith('/api/')) {
+    route = route.slice('/api'.length);
+  }
+
+  return `${API_BASE_URL}${route}${url.search}`;
+}
+
 export async function apiFetch<T>(
   path: string,
   init: RequestInit = {},
 ): Promise<T> {
-  const response = await fetch(path, {
+  const response = await fetch(resolveApiPath(path), {
     ...init,
     headers: {
       ...(init.body ? { 'Content-Type': 'application/json' } : {}),
@@ -50,6 +74,55 @@ export async function apiFetch<T>(
   }
 
   return payload as T;
+}
+
+interface PaginatedResponse<T> {
+  data: T[];
+  pagination: {
+    totalPages: number;
+  };
+}
+
+function isPaginatedResponse<T>(
+  value: unknown,
+): value is PaginatedResponse<T> {
+  if (typeof value !== 'object' || value === null || !('data' in value)) {
+    return false;
+  }
+  if (!Array.isArray(value.data) || !('pagination' in value)) {
+    return false;
+  }
+  return (
+    typeof value.pagination === 'object' &&
+    value.pagination !== null &&
+    'totalPages' in value.pagination &&
+    typeof value.pagination.totalPages === 'number'
+  );
+}
+
+function paginationPath(path: string, page: number): string {
+  const url = new URL(path, 'https://api.local');
+  url.searchParams.set('page', String(page));
+  url.searchParams.set('limit', '100');
+  return `${url.pathname}${url.search}`;
+}
+
+export async function apiList<T>(path: string): Promise<T[]> {
+  const firstPage = await apiFetch<T[] | PaginatedResponse<T>>(
+    paginationPath(path, 1),
+  );
+  if (!isPaginatedResponse<T>(firstPage)) {
+    return firstPage;
+  }
+
+  const records = [...firstPage.data];
+  for (let page = 2; page <= firstPage.pagination.totalPages; page++) {
+    const nextPage = await apiFetch<PaginatedResponse<T>>(
+      paginationPath(path, page),
+    );
+    records.push(...nextPage.data);
+  }
+  return records;
 }
 
 export interface AuthUser {
@@ -151,7 +224,7 @@ export interface DashboardSummary {
 const BACKEND_API = '/api/backend';
 
 export const accountsApi = {
-  list: () => apiFetch<ApiAccount[]>(`${BACKEND_API}/contas`),
+  list: () => apiList<ApiAccount>(`${BACKEND_API}/contas`),
   create: (input: AccountInput) =>
     apiFetch<ApiAccount>(`${BACKEND_API}/contas`, {
       method: 'POST',
@@ -197,7 +270,7 @@ export const accountsApi = {
 };
 
 export const goalsApi = {
-  list: () => apiFetch<ApiGoal[]>(`${BACKEND_API}/metas`),
+  list: () => apiList<ApiGoal>(`${BACKEND_API}/metas`),
   create: (input: GoalInput) =>
     apiFetch<ApiGoal>(`${BACKEND_API}/metas`, {
       method: 'POST',
@@ -223,7 +296,9 @@ export const dashboardApi = {
 };
 
 export async function getHealth(): Promise<HealthResponse> {
-  const response = await fetch(`${API_BASE_URL}/health`);
+  const healthPath =
+    API_MODE === 'php' ? `${API_BASE_URL}/health` : '/health';
+  const response = await fetch(healthPath);
 
   if (!response.ok) {
     throw new Error(`Falha ao consultar a API: ${response.status}`);
